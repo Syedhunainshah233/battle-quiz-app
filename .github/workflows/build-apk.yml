@@ -41,7 +41,7 @@ jobs:
         run: |
           M=src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' $M
-          sed -i 's#android:label="battle_quiz"#android:label="Battle Quiz"#' $M
+          sed -i 's#android:label="battle_quiz"#android:label="Battle Quiz - Free Uc"#' $M
           sed -i 's#</application>#    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>\n    </application>#' $M
           cat $M
           F=$(ls build.gradle* | head -1)
@@ -110,7 +110,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Battle Quiz test build ${{ github.run_number }}
+          name: Battle Quiz - Free Uc test build ${{ github.run_number }}
           files: |
             app/build/app/outputs/flutter-apk/app-release.apk
             app/build/app/outputs/bundle/release/app-release.aab

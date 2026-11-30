@@ -6,7 +6,7 @@ To change the email or text: edit EMAIL / the text below and run:  python3 tools
 import html
 import os
 
-APP_NAME = "Battle Quiz"
+APP_NAME = "Battle Quiz - Free Uc"
 EMAIL = "YOUR_EMAIL@gmail.com"
 UPDATED = "30 November 2026"
 

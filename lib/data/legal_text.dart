@@ -13,7 +13,7 @@ class LegalDoc {
 }
 
 const privacyPolicy = LegalDoc("""Privacy Policy""", """30 November 2026""", [
-  LegalSection("""Overview""", """Battle Quiz is only a quiz game. The "UC" you see in the app are fake game points with no real value. This policy explains what information the app uses and the choices you have. By using the app you agree to this policy."""),
+  LegalSection("""Overview""", """Battle Quiz - Free Uc is only a quiz game. The "UC" you see in the app are fake game points with no real value. This policy explains what information the app uses and the choices you have. By using the app you agree to this policy."""),
   LegalSection("""No account, no personal details""", """The app has no sign-up or login. We do not ask for your name, email, phone number, location or any other personal details."""),
   LegalSection("""Information used by the app""", """1. Game data on your phone: your fake UC balance, badges, quiz statistics and the quiz waiting timer. This is stored only on your phone. We do not receive it.
 2. Advertising and device data: our ad partners (Google AdMob and Unity Ads) automatically collect data such as your advertising ID, IP address, device model, operating system version and how you interact with ads. This is used to show and measure ads and to prevent ad fraud."""),
@@ -28,8 +28,8 @@ const privacyPolicy = LegalDoc("""Privacy Policy""", """30 November 2026""", [
 ]);
 
 const termsDoc = LegalDoc("""Terms & Conditions""", """30 November 2026""", [
-  LegalSection("""Acceptance""", """By installing or using Battle Quiz you agree to these terms. If you do not agree, please do not use the app. You must be at least 13 years old (or the age required by your local law)."""),
-  LegalSection("""This is only a quiz game""", """Battle Quiz is only a quiz game. It is an unofficial fan-made app and is not affiliated with, endorsed by or sponsored by any game company. All game names and trademarks belong to their owners."""),
+  LegalSection("""Acceptance""", """By installing or using Battle Quiz - Free Uc you agree to these terms. If you do not agree, please do not use the app. You must be at least 13 years old (or the age required by your local law)."""),
+  LegalSection("""This is only a quiz game""", """Battle Quiz - Free Uc is only a quiz game. It is an unofficial fan-made app and is not affiliated with, endorsed by or sponsored by any game company. All game names and trademarks belong to their owners."""),
   LegalSection("""UC are fake""", """UC in this app are fake game points, just for fun. They have no real value and cannot be exchanged for money, real in-game currency, gift cards or any prize. You earn 1 UC for finishing a quiz and 1 UC for watching a rewarded ad. UC can only be spent in the app's Shop on fun badges (660, 1500 and 5000 UC). Amounts, limits and waiting times can change at any time."""),
   LegalSection("""Fair use""", """You must not use bots, scripts or emulators, change your device clock, or tamper with the app to earn UC or skip waiting times. You are never required to click an ad."""),
   LegalSection("""Ads""", """The app is supported by ads. To get the ad reward you must watch the rewarded ad until it finishes."""),
@@ -41,7 +41,7 @@ const termsDoc = LegalDoc("""Terms & Conditions""", """30 November 2026""", [
 ]);
 
 const disclaimerDoc = LegalDoc("""Disclaimer""", """30 November 2026""", [
-  LegalSection("""This is only a quiz game""", """Battle Quiz is only a quiz game. Nothing in it is real gameplay."""),
+  LegalSection("""This is only a quiz game""", """Battle Quiz - Free Uc is only a quiz game. Nothing in it is real gameplay."""),
   LegalSection("""UC are fake""", """UC in this app are fake points, just for fun. They have no real value and cannot be exchanged for real UC, money or prizes."""),
   LegalSection("""Unofficial fan app""", """This app is not affiliated with, endorsed by or sponsored by any game company."""),
   LegalSection("""For fun""", """Apart from the factual quiz information, the rest of the app is for fun and entertainment."""),
