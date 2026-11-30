@@ -121,7 +121,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _tile(
                 icon: Icons.storefront_rounded,
                 title: 'Shop',
-                subtitle: 'Spend fake UC on fun badges',
+                subtitle: 'Spend your UC on badges',
                 color: kGreen,
                 onTap: () => Navigator.push(context,
                     MaterialPageRoute(builder: (_) => const ShopScreen())),
@@ -158,7 +158,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _tile(
                 icon: Icons.info_rounded,
                 title: 'Disclaimer',
-                subtitle: 'This is only a quiz game. UC are fake.',
+                subtitle: 'Read the disclaimer',
                 color: kCyan,
                 onTap: () => _open(disclaimerDoc),
               ),
@@ -182,7 +182,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ]),
             const Text(
-              'This is only a quiz game. UC are fake points for fun, with no real value.',
+              'Battle Quiz • Test your knowledge',
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.white38, fontSize: 12),
             ),

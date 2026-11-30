@@ -68,9 +68,6 @@ class _HomeScreenState extends State<HomeScreen> {
             style: TextStyle(fontWeight: FontWeight.w800)),
         content: const SingleChildScrollView(
           child: Text(
-            '• This is only a QUIZ game.\n\n'
-            '• UC in this app are FAKE points, just for fun. They have no real '
-            'value and cannot be exchanged for real UC, money or prizes.\n\n'
             '• You earn 1 UC for finishing a quiz and 1 UC for watching an ad. '
             'Spend them in the Shop on fun badges.',
             style: TextStyle(height: 1.45),
@@ -200,7 +197,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const FadeSlide(index: 8, child: _HowItWorks()),
                 const SizedBox(height: 14),
                 const Text(
-                  'This is only a quiz game. UC are fake points for fun, with no real value.',
+                  'Battle Quiz • Test your knowledge',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white38, fontSize: 11.5),
                 ),
@@ -304,17 +301,6 @@ class _WalletCard extends StatelessWidget {
                       fontSize: 12,
                       letterSpacing: 1.4)),
               const Spacer(),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Text('FAKE UC • FOR FUN',
-                    style: TextStyle(
-                        color: ink, fontSize: 11, fontWeight: FontWeight.w800)),
-              ),
             ],
           ),
           const SizedBox(height: 6),
@@ -584,7 +570,7 @@ class _HowItWorks extends StatelessWidget {
           _step(3,
               'The next quiz unlocks after ${AppConfig.quizCooldown.inMinutes} minutes.'),
           _step(4,
-              'Spend your fake UC in the Shop on fun badges (${AppConfig.shopTiers.map((t) => t.$1).join(' / ')} UC).'),
+              'Spend your UC in the Shop on badges (${AppConfig.shopTiers.map((t) => t.$1).join(' / ')} UC).'),
         ],
       ),
     );

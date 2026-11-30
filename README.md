@@ -1,12 +1,12 @@
 # Battle Quiz (Flutter Android)
 
-A quiz game about weapons, ammo, armor and vehicles. **This is only a quiz game. UC are fake points for fun.**
+A quiz game about weapons, ammo, armor and vehicles. **This is only a quiz game.** (UC are fake points; this is stated in the Privacy/Terms/Disclaimer pages only.)
 
 ## Flow
 - Quiz: 10 random questions (new every time), 15 seconds each
 - Finish a quiz = **1 UC**. Watch a rewarded ad = **1 UC** (home button, or bonus on the result screen)
 - After every quiz: **5 minute** wait, then a new random quiz
-- Shop: fun badges for **660 / 1500 / 5000 UC** (fake UC, no real value)
+- Shop: fun badges for **660 / 1500 / 5000 UC** 
 - Settings: shop, stats, reset progress, Privacy Policy, Terms, Disclaimer, contact
 - Ads: AdMob (banner, interstitial, rewarded) + Unity Ads (backup)
 - No account, no server: everything is saved on the phone

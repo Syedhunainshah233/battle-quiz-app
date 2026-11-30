@@ -1,7 +1,7 @@
 /// All settings in one place: rewards, cooldown, shop, links and ad IDs.
 class AppConfig {
   static const appName = 'Battle Quiz';
-  static const version = '1.2.0';
+  static const version = '1.2.1';
 
   // ---- Contact / legal ----
   static const supportEmail = 'YOUR_EMAIL@gmail.com'; // <- put your email here
