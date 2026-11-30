@@ -1,5 +1,6 @@
 // Used only to take store screenshots (flutter build web -t lib/shot_main.dart).
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/question_bank.dart';
 import 'main.dart';
@@ -10,6 +11,7 @@ import 'services/wallet_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  (await SharedPreferences.getInstance()).setBool('noticeAccepted', true);
   await QuestionBank.init();
   await WalletService.instance.init();
   final w = WalletService.instance;

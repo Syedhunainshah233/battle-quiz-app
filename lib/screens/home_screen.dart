@@ -226,11 +226,15 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              GradientText('BATTLE QUIZ',
-                  style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1.6)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: GradientText('UC QUIZ REWARD',
+                    style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.2)),
+              ),
               Text('Guns • Ammo • Gear trivia',
                   style: TextStyle(color: Colors.white54, fontSize: 12)),
             ],
