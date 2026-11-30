@@ -27,12 +27,9 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          emulator-boot-timeout: 600
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -memory 3072
           script: |
             adb wait-for-device
-            sleep 20
-            adb devices
+            sleep 15
             adb logcat -c
             adb install -r t/app.apk
             adb shell monkey -p com.battlequiz.battle_quiz -c android.intent.category.LAUNCHER 1
