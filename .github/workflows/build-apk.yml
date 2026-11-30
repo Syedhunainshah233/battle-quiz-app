@@ -45,6 +45,20 @@ jobs:
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/; s/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/' $F
           grep -n "minSdk" $F
 
+      - name: Apply app icon
+        run: |
+          pip install pillow
+          python3 - <<'PY'
+          from PIL import Image
+          src = Image.open('assets/icon.png').convert('RGB')
+          sizes = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
+          for d, px in sizes.items():
+              out = f'app/android/app/src/main/res/mipmap-{d}/ic_launcher.png'
+              src.resize((px, px), Image.LANCZOS).save(out)
+          PY
+          # naye Flutter templates mein adaptive icon ho to wo plain icon ko override na kare
+          rm -f app/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+
       - name: Firebase (only if google-services.json is in repo)
         if: hashFiles('android-config/google-services.json') != ''
         run: |
