@@ -7,7 +7,7 @@ import html
 import os
 
 APP_NAME = "UC Quiz Reward - Earn UC"
-EMAIL = "YOUR_EMAIL@gmail.com"
+EMAIL = "syedhunainshah120@gmail.com"
 UPDATED = "30 November 2026"
 
 PRIVACY = ("Privacy Policy", [

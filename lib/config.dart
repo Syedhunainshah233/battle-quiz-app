@@ -4,10 +4,10 @@ class AppConfig {
   static const version = '1.0.0';
 
   // ---- Contact / legal ----
-  static const supportEmail = 'YOUR_EMAIL@gmail.com'; // <- put your email here
-  static const pagesBase = 'https://syedhunainshah233.github.io/battle-quiz-app';
+  static const supportEmail = 'syedhunainshah120@gmail.com'; // <- put your email here
+  static const pagesBase = 'https://syedhunainshah233.github.io/uc-quiz';
   static const privacyUrl =
-      'https://syedhunainshah233.github.io/battle-quiz-app/privacy-policy.html';
+      'https://syedhunainshah233.github.io/uc-quiz/privacy.html';
 
   // ---- Quiz ----
   static const questionsPerQuiz = 10;

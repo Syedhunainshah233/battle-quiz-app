@@ -92,7 +92,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 icon: Icons.privacy_tip_rounded,
                 title: 'Privacy Policy',
                 color: kCyan,
-                onTap: () => _open(privacyPolicy, 'privacy-policy.html'),
+                onTap: () => _open(privacyPolicy, 'privacy.html'),
               ),
               _tile(
                 icon: Icons.description_rounded,

@@ -24,7 +24,7 @@ const privacyPolicy = LegalDoc("""Privacy Policy""", """30 November 2026""", [
   LegalSection("""Deleting your data""", """Your game data is on your phone only. You can erase it in Settings > Reset my progress, or by uninstalling the app. For data held by ad partners, please use the controls in your Android ad settings or contact them using the links above."""),
   LegalSection("""Children""", """The app is not intended for children under 13 (or the minimum age set by your local law). We do not knowingly collect data from children."""),
   LegalSection("""Changes to this policy""", """We may update this policy. The date at the top shows the latest version. Continued use of the app means you accept the update."""),
-  LegalSection("""Contact""", """Questions: YOUR_EMAIL@gmail.com"""),
+  LegalSection("""Contact""", """Questions: syedhunainshah120@gmail.com"""),
 ]);
 
 const termsDoc = LegalDoc("""Terms & Conditions""", """30 November 2026""", [
@@ -37,7 +37,7 @@ const termsDoc = LegalDoc("""Terms & Conditions""", """30 November 2026""", [
   LegalSection("""Changes and availability""", """We may change, pause or stop the app, the rewards, the Shop or these terms at any time."""),
   LegalSection("""Limitation of liability""", """The app is provided "as is". To the extent the law allows, we are not liable for any loss arising from using the app, including lost game points or ad content."""),
   LegalSection("""Intellectual property""", """The app's own code and design belong to the developer. Third-party names and trademarks belong to their respective owners."""),
-  LegalSection("""Contact""", """Questions: YOUR_EMAIL@gmail.com"""),
+  LegalSection("""Contact""", """Questions: syedhunainshah120@gmail.com"""),
 ]);
 
 const disclaimerDoc = LegalDoc("""Disclaimer""", """30 November 2026""", [
