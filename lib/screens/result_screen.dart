@@ -28,6 +28,8 @@ class _ResultScreenState extends State<ResultScreen> {
   void initState() {
     super.initState();
     _wallet.completeQuiz(); // +1 UC and the waiting timer starts
+    WidgetsBinding.instance.addPostFrameCallback(
+        (_) => AdsService.instance.showInterstitial()); // ad when quiz ends
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
     });
@@ -58,7 +60,6 @@ class _ResultScreenState extends State<ResultScreen> {
 
   Future<void> _goHome() async {
     setState(() => _busy = true);
-    await AdsService.instance.maybeShowInterstitial();
     if (mounted) Navigator.pop(context);
   }
 

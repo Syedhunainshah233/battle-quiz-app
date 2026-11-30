@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../widgets/banner_ad_widget.dart';
+import '../services/ads_service.dart';
 import '../widgets/ui.dart';
 import 'home_screen.dart';
 import 'shop_screen.dart';
@@ -8,8 +8,19 @@ import 'shop_screen.dart';
 /// Lets any screen switch the bottom tab (0 = Home, 1 = Shop).
 final ValueNotifier<int> mainTab = ValueNotifier<int>(0);
 
-class MainShell extends StatelessWidget {
+class MainShell extends StatefulWidget {
   const MainShell({super.key});
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => AdsService.instance.showAppOpen());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +35,6 @@ class MainShell extends StatelessWidget {
         bottomNavigationBar: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Center(heightFactor: 1, child: BannerAdWidget()),
             NavigationBar(
               backgroundColor: const Color(0xFF111729),
               indicatorColor: kOrange.withValues(alpha: 0.25),

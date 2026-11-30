@@ -27,11 +27,11 @@ class AppConfig {
   ];
 
   // ---- Ads ----
-  static const interstitialEveryNQuizzes = 2;
 
   // AdMob: these are Google TEST IDs. Put your own IDs before release.
   static const admobBannerId = 'ca-app-pub-3940256099942544/6300978111';
   static const admobInterstitialId = 'ca-app-pub-3940256099942544/1033173712';
+  static const admobAppOpenId = 'ca-app-pub-3940256099942544/9257395921';
   static const admobRewardedId = 'ca-app-pub-3940256099942544/5224354917';
 
   // Unity Ads (backup when AdMob has no ad)

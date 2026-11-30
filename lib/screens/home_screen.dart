@@ -104,13 +104,15 @@ class _HomeScreenState extends State<HomeScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
-  void _openQuiz(QuizCategory c) {
+  Future<void> _openQuiz(QuizCategory c) async {
     final wait = _wallet.quizCooldownLeft;
     if (wait > Duration.zero) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text('Next quiz unlocks in ${formatDuration(wait)}')));
       return;
     }
+    await AdsService.instance.showInterstitial(); // ad when quiz starts
+    if (!mounted) return;
     Navigator.push(
         context, MaterialPageRoute(builder: (_) => QuizScreen(category: c)));
   }

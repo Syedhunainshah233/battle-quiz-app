@@ -11,6 +11,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -53,6 +55,16 @@ jobs:
           fi
           grep -n -A4 "lint {" $F
 
+      - name: Release signing (only if keystore secrets are set)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "No keystore secrets -> debug-signed APK only"; exit 0; fi
+          echo "$KEYSTORE_BASE64" | base64 -d > app/android/upload.jks
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=upload\nstoreFile=%s\n' "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" "$GITHUB_WORKSPACE/app/android/upload.jks" > app/android/key.properties
+          python3 tools/apply_signing.py
+
       - name: Apply app icon
         run: |
           pip install pillow
@@ -78,11 +90,16 @@ jobs:
         working-directory: app
         run: |
           for i in 1 2 3 4; do
-            flutter build apk --release && exit 0
+            flutter build apk --release --build-number=${{ github.run_number }} && exit 0
             echo "Build attempt $i failed (network?), retrying in 60s..."
             sleep 60
           done
           exit 1
+
+      - name: Build Play Store bundle (AAB)
+        if: ${{ env.HAS_KEY == 'true' }}
+        working-directory: app
+        run: flutter build appbundle --release --build-number=${{ github.run_number }}
 
       - uses: actions/upload-artifact@v4
         with:
@@ -94,4 +111,7 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           name: Battle Quiz test build ${{ github.run_number }}
-          files: app/build/app/outputs/flutter-apk/app-release.apk
+          files: |
+            app/build/app/outputs/flutter-apk/app-release.apk
+            app/build/app/outputs/bundle/release/app-release.aab
+          fail_on_unmatched_files: false

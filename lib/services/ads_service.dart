@@ -14,12 +14,15 @@ class AdsService {
   RewardedAd? _rewarded;
   bool _unityInterstitialReady = false;
   bool _unityRewardedReady = false;
-  int _quizCount = 0;
+  AppOpenAd? _appOpen;
+  final Completer<void> _appOpenLoaded = Completer<void>();
+  bool _appOpenShown = false;
 
   Future<void> init() async {
     await MobileAds.instance.initialize();
     _loadInterstitial();
     _loadRewarded();
+    _loadAppOpen();
 
     UnityAds.init(
       gameId: AppConfig.unityGameId,
@@ -42,6 +45,46 @@ class AdsService {
         onAdFailedToLoad: (_) => _interstitial = null,
       ),
     );
+  }
+
+  void _loadAppOpen() {
+    AppOpenAd.load(
+      adUnitId: AppConfig.admobAppOpenId,
+      request: const AdRequest(),
+      adLoadCallback: AppOpenAdLoadCallback(
+        onAdLoaded: (ad) {
+          _appOpen = ad;
+          if (!_appOpenLoaded.isCompleted) _appOpenLoaded.complete();
+        },
+        onAdFailedToLoad: (_) {
+          if (!_appOpenLoaded.isCompleted) _appOpenLoaded.complete();
+        },
+      ),
+    );
+  }
+
+  /// Shown once when the app is opened (waits up to 4 seconds for the ad).
+  Future<void> showAppOpen() async {
+    if (_appOpenShown) return;
+    _appOpenShown = true;
+    await _appOpenLoaded.future
+        .timeout(const Duration(seconds: 4), onTimeout: () {});
+    final ad = _appOpen;
+    if (ad == null) return;
+    _appOpen = null;
+    final done = Completer<void>();
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (a) {
+        a.dispose();
+        if (!done.isCompleted) done.complete();
+      },
+      onAdFailedToShowFullScreenContent: (a, _) {
+        a.dispose();
+        if (!done.isCompleted) done.complete();
+      },
+    );
+    await ad.show();
+    return done.future;
   }
 
   void _loadRewarded() {
@@ -68,11 +111,8 @@ class AdsService {
         onFailed: (_, __, ___) => _unityRewardedReady = false,
       );
 
-  /// Har N quiz ke baad interstitial.
-  Future<void> maybeShowInterstitial() async {
-    _quizCount++;
-    if (_quizCount % AppConfig.interstitialEveryNQuizzes != 0) return;
-
+  /// Interstitial: shown when a quiz starts and when a quiz ends.
+  Future<void> showInterstitial() async {
     final done = Completer<void>();
     void finish() {
       if (!done.isCompleted) done.complete();

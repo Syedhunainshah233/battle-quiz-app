@@ -6,6 +6,7 @@ import 'data/question_bank.dart';
 import 'screens/main_shell.dart';
 import 'services/ads_service.dart';
 import 'services/wallet_service.dart';
+import 'widgets/banner_ad_widget.dart';
 import 'widgets/ui.dart';
 
 Future<void> main() async {
@@ -56,6 +57,26 @@ class BattleQuizApp extends StatelessWidget {
         pageTransitionsTheme: const PageTransitionsTheme(builders: {
           TargetPlatform.android: ZoomPageTransitionsBuilder(),
         }),
+      ),
+      builder: (context, child) => ColoredBox(
+        color: kBg,
+        child: Column(
+          children: [
+            SafeArea(
+                bottom: false,
+                child: const Center(heightFactor: 1, child: BannerAdWidget())),
+            Expanded(
+              child: MediaQuery.removePadding(
+                  context: context,
+                  removeTop: true,
+                  removeBottom: true,
+                  child: child ?? const SizedBox()),
+            ),
+            SafeArea(
+                top: false,
+                child: const Center(heightFactor: 1, child: BannerAdWidget())),
+          ],
+        ),
       ),
       home: const MainShell(),
     );
