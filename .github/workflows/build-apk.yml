@@ -44,6 +44,13 @@ jobs:
           F=$(ls build.gradle* | head -1)
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/; s/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/' $F
           grep -n "minSdk" $F
+          # Android lint tool plugins ke saath crash karta hai; release APK ke liye zaroori nahi
+          if [[ $F == *.kts ]]; then
+            sed -i '0,/^android {/s//android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }/' $F
+          else
+            sed -i '0,/^android {/s//android {\n    lint {\n        checkReleaseBuilds false\n        abortOnError false\n    }/' $F
+          fi
+          grep -n -A4 "lint {" $F
 
       - name: Apply app icon
         run: |
