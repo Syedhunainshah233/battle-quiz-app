@@ -31,23 +31,32 @@ jobs:
             adb logcat -c
             adb install -r t/app.apk
             adb shell monkey -p com.battlequiz.battle_quiz -c android.intent.category.LAUNCHER 1
-            sleep 25
+            sleep 30
             adb exec-out screencap -p > t/s1_start.png
-            adb shell pidof com.battlequiz.battle_quiz > t/pid1.txt || echo "NOT RUNNING after launch" > t/pid1.txt
-            adb shell input tap 540 1500
-            sleep 8
-            adb exec-out screencap -p > t/s2_tap.png
-            adb shell monkey -p com.battlequiz.battle_quiz --throttle 700 --ignore-timeouts -s 7 150 > t/monkey.txt 2>&1 || true
+            (adb shell pidof com.battlequiz.battle_quiz || echo "NOT RUNNING after launch") > t/pid1.txt
+            adb shell input tap 540 1000
+            sleep 6
+            adb exec-out screencap -p > t/s2_tap_category.png
+            adb shell input keyevent KEYCODE_BACK
             sleep 3
-            adb exec-out screencap -p > t/s3_after_monkey.png
-            adb shell pidof com.battlequiz.battle_quiz > t/pid2.txt || echo "NOT RUNNING after monkey" > t/pid2.txt
+            adb shell input tap 810 2250
+            sleep 5
+            adb exec-out screencap -p > t/s3_shop.png
+            adb shell input tap 270 2250
+            sleep 3
+            (adb shell pidof com.battlequiz.battle_quiz || echo "NOT RUNNING after manual taps") > t/pid2.txt
+            adb shell monkey -p com.battlequiz.battle_quiz --throttle 600 --ignore-timeouts --ignore-crashes -s 11 300 > t/monkey1.txt 2>&1 || true
+            adb shell monkey -p com.battlequiz.battle_quiz --throttle 400 --ignore-timeouts --ignore-crashes -s 99 300 > t/monkey2.txt 2>&1 || true
+            sleep 3
+            adb exec-out screencap -p > t/s4_after_monkey.png
+            (adb shell pidof com.battlequiz.battle_quiz || echo "NOT RUNNING after monkey") > t/pid3.txt
             adb logcat -d > t/logcat_full.txt
       - name: Extract crash info
         if: always()
         run: |
           cd t
-          cat pid1.txt pid2.txt 2>/dev/null
-          grep -n -E "FATAL EXCEPTION|AndroidRuntime|Process: com.battlequiz|ANR in|Fatal signal|SIGSEGV|libflutter|Exception" logcat_full.txt | head -80 > crash_summary.txt || true
+          cat pid1.txt pid2.txt pid3.txt 2>/dev/null
+          grep -n -E "FATAL EXCEPTION|Process: com.battlequiz|ANR in|Fatal signal|SIGSEGV|E/flutter|E flutter|Unhandled Exception|Overflow|RenderFlex" logcat_full.txt | head -80 > crash_summary.txt || true
           awk '/FATAL EXCEPTION/{f=1} f{print} /^$/{if(f)exit}' logcat_full.txt | head -60 >> crash_summary.txt || true
           wc -l logcat_full.txt crash_summary.txt
       - uses: softprops/action-gh-release@v2
