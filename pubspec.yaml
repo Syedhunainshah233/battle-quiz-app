@@ -10,7 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   google_mobile_ads: ^5.2.0
-  unity_ads_plugin: ^0.3.20
+  gma_mediation_unity: any
   url_launcher: ^6.3.0
   shared_preferences: ^2.3.2
 

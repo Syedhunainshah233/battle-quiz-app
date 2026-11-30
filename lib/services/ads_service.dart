@@ -1,19 +1,16 @@
 import 'dart:async';
 
 import 'package:google_mobile_ads/google_mobile_ads.dart';
-import 'package:unity_ads_plugin/unity_ads_plugin.dart';
 
 import '../config.dart';
 
-/// AdMob pehle; agar AdMob ka ad ready na ho to Unity Ads backup.
+/// AdMob (Unity Ads runs inside AdMob via mediation groups).
 class AdsService {
   AdsService._();
   static final instance = AdsService._();
 
   InterstitialAd? _interstitial;
   RewardedAd? _rewarded;
-  bool _unityInterstitialReady = false;
-  bool _unityRewardedReady = false;
   AppOpenAd? _appOpen;
   final Completer<void> _appOpenLoaded = Completer<void>();
   bool _appOpenShown = false;
@@ -24,15 +21,6 @@ class AdsService {
     _loadRewarded();
     _loadAppOpen();
 
-    UnityAds.init(
-      gameId: AppConfig.unityGameId,
-      testMode: AppConfig.unityTestMode,
-      onComplete: () {
-        _loadUnityInterstitial();
-        _loadUnityRewarded();
-      },
-      onFailed: (error, message) {},
-    );
   }
 
   // ---------- AdMob loaders ----------
@@ -98,19 +86,6 @@ class AdsService {
     );
   }
 
-  // ---------- Unity loaders ----------
-  void _loadUnityInterstitial() => UnityAds.load(
-        placementId: AppConfig.unityInterstitialPlacement,
-        onComplete: (_) => _unityInterstitialReady = true,
-        onFailed: (_, __, ___) => _unityInterstitialReady = false,
-      );
-
-  void _loadUnityRewarded() => UnityAds.load(
-        placementId: AppConfig.unityRewardedPlacement,
-        onComplete: (_) => _unityRewardedReady = true,
-        onFailed: (_, __, ___) => _unityRewardedReady = false,
-      );
-
   /// Interstitial: shown when a quiz starts and when a quiz ends.
   Future<void> showInterstitial() async {
     final done = Completer<void>();
@@ -137,26 +112,14 @@ class AdsService {
       return done.future;
     }
 
-    if (_unityInterstitialReady) {
-      _unityInterstitialReady = false;
-      UnityAds.showVideoAd(
-        placementId: AppConfig.unityInterstitialPlacement,
-        onComplete: (_) => finish(),
-        onSkipped: (_) => finish(),
-        onFailed: (_, __, ___) => finish(),
-      );
-      await done.future;
-      _loadUnityInterstitial();
-    }
   }
 
   /// Ad na mile to dobara load karne ki koshish.
   void refill() {
     if (_rewarded == null) _loadRewarded();
-    if (!_unityRewardedReady) _loadUnityRewarded();
   }
 
-  bool get rewardedAvailable => _rewarded != null || _unityRewardedReady;
+  bool get rewardedAvailable => _rewarded != null;
 
   /// true = user ne poora ad dekha aur bonus milna chahiye.
   Future<bool> showRewarded() async {
@@ -185,18 +148,6 @@ class AdsService {
       return done.future;
     }
 
-    if (_unityRewardedReady) {
-      _unityRewardedReady = false;
-      UnityAds.showVideoAd(
-        placementId: AppConfig.unityRewardedPlacement,
-        onComplete: (_) => finish(true),
-        onSkipped: (_) => finish(false),
-        onFailed: (_, __, ___) => finish(false),
-      );
-      final result = await done.future;
-      _loadUnityRewarded();
-      return result;
-    }
     return false;
   }
 }

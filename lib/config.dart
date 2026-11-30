@@ -1,7 +1,7 @@
 /// All settings in one place: rewards, cooldown, shop, links and ad IDs.
 class AppConfig {
   static const appName = 'UC Quiz Reward - Earn UC';
-  static const version = '1.2.1';
+  static const version = '1.0.0';
 
   // ---- Contact / legal ----
   static const supportEmail = 'YOUR_EMAIL@gmail.com'; // <- put your email here
@@ -34,9 +34,7 @@ class AppConfig {
   static const admobAppOpenId = 'ca-app-pub-8064134362670148/2336204393';
   static const admobRewardedId = 'ca-app-pub-8064134362670148/8462629041';
 
-  // Unity Ads (backup when AdMob has no ad)
-  static const unityGameId = 'YOUR_UNITY_ANDROID_GAME_ID';
-  static const unityInterstitialPlacement = 'Interstitial_Android';
-  static const unityRewardedPlacement = 'Rewarded_Android';
-  static const unityTestMode = true; // false for release
+  // Unity Ads runs through AdMob mediation (Game ID 800460854, placements
+  // BP_Rewarded_Android / BP_Interstitial_Android / BP_Banner_Android are set
+  // in the AdMob mediation groups, not in code).
 }
