@@ -53,6 +53,12 @@ class AdsService {
 
   /// Shown once when the app is opened (waits up to 4 seconds for the ad).
   Future<void> showAppOpen() async {
+    try {
+      await _showAppOpen();
+    } catch (_) {}
+  }
+
+  Future<void> _showAppOpen() async {
     if (_appOpenShown) return;
     _appOpenShown = true;
     await _appOpenLoaded.future
@@ -88,6 +94,12 @@ class AdsService {
 
   /// Interstitial: shown when a quiz starts and when a quiz ends.
   Future<void> showInterstitial() async {
+    try {
+      await _showInterstitial();
+    } catch (_) {}
+  }
+
+  Future<void> _showInterstitial() async {
     final done = Completer<void>();
     void finish() {
       if (!done.isCompleted) done.complete();
@@ -123,6 +135,14 @@ class AdsService {
 
   /// true = user ne poora ad dekha aur bonus milna chahiye.
   Future<bool> showRewarded() async {
+    try {
+      return await _showRewarded();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> _showRewarded() async {
     final done = Completer<bool>();
     var earned = false;
     void finish(bool v) {

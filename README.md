@@ -6,7 +6,7 @@ A quiz game about weapons, ammo, armor and vehicles. **This is only a quiz game.
 - Quiz = 10 random questions, with pictures. A 5-minute wait follows each quiz.
 - Finish a quiz = 1 UC. Watch a rewarded ad = 1 UC.
 - Shop: badges for 660 / 1500 / 5000 UC.
-- Ads: Google AdMob (banner top + bottom, app-open, interstitial at quiz start and end, rewarded) with Unity Ads through AdMob mediation.
+- Ads: Google AdMob (banner top + bottom, app-open, interstitial at quiz start and end, rewarded).
 
 ## Build
 GitHub Actions (`Build APK`) builds the APK on every push and publishes it in Releases. With the secrets `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD` set, it also builds a signed `app-release.aab` for Google Play.

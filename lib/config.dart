@@ -33,7 +33,6 @@ class AppConfig {
   static const admobAppOpenId = 'ca-app-pub-8064134362670148/2336204393';
   static const admobRewardedId = 'ca-app-pub-8064134362670148/8462629041';
 
-  // Unity Ads runs through AdMob mediation (Game ID 800460854, placements
-  // BP_Rewarded_Android / BP_Interstitial_Android / BP_Banner_Android are set
-  // in the AdMob mediation groups, not in code).
+  // Unity Ads: temporarily off (adapter removed while checking an ad-close crash).
+  // Unity Game ID 800460854, placements BP_Rewarded_Android / BP_Interstitial_Android / BP_Banner_Android.
 }

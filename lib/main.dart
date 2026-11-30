@@ -23,6 +23,7 @@ Future<void> main() async {
   try {
     await AdsService.instance.init();
   } catch (_) {}
+  FlutterError.onError = (d) => debugPrint(d.exceptionAsString());
   runApp(const BattleQuizApp());
 }
 

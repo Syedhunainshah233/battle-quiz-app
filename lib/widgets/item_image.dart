@@ -41,6 +41,8 @@ class ItemImage extends StatelessWidget {
               padding: const EdgeInsets.all(10),
               child: Image.asset(path,
                   fit: BoxFit.contain,
+                  cacheWidth: 600,
+                  filterQuality: FilterQuality.medium,
                   errorBuilder: (_, __, ___) => _placeholder()),
             )
           : _placeholder(),
