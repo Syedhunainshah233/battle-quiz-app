@@ -56,6 +56,9 @@ jobs:
           fi
           grep -n -A4 "lint {" $F
 
+      - name: Disable R8 shrinking (fixes startup crash)
+        run: python3 tools/disable_r8.py
+
       - name: Release signing (only if keystore secrets are set)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
