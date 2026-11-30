@@ -3,7 +3,7 @@ name: Build APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['docs/**', '*.md', 'tools/gen_site.py', '.github/workflows/device-test.yml', '.github/workflows/screenshots.yml']
+    paths-ignore: ['tools/emu_test.sh', 'docs/**', '*.md', 'tools/gen_site.py', '.github/workflows/device-test.yml', '.github/workflows/screenshots.yml']
   workflow_dispatch:
 
 permissions:

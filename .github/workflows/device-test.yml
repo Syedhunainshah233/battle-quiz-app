@@ -11,6 +11,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Download APK
         run: |
           mkdir -p t && curl -sL -o t/app.apk "https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.tag }}/app-release.apk"
@@ -27,32 +28,8 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: |
-            adb wait-for-device
-            sleep 15
-            adb logcat -c
-            adb install -r t/app.apk
-            adb shell monkey -p com.battlequiz.battle_quiz -c android.intent.category.LAUNCHER 1
-            sleep 30
-            adb exec-out screencap -p > t/s1_start.png
-            (adb shell pidof com.battlequiz.battle_quiz || echo "NOT RUNNING after launch") > t/pid1.txt
-            adb shell input tap 540 1000
-            sleep 6
-            adb exec-out screencap -p > t/s2_tap_category.png
-            adb shell input keyevent KEYCODE_BACK
-            sleep 3
-            adb shell input tap 810 2250
-            sleep 5
-            adb exec-out screencap -p > t/s3_shop.png
-            adb shell input tap 270 2250
-            sleep 3
-            (adb shell pidof com.battlequiz.battle_quiz || echo "NOT RUNNING after manual taps") > t/pid2.txt
-            adb shell monkey -p com.battlequiz.battle_quiz --throttle 600 --ignore-timeouts --ignore-crashes -s 11 300 > t/monkey1.txt 2>&1 || true
-            adb shell monkey -p com.battlequiz.battle_quiz --throttle 400 --ignore-timeouts --ignore-crashes -s 99 300 > t/monkey2.txt 2>&1 || true
-            sleep 3
-            adb exec-out screencap -p > t/s4_after_monkey.png
-            (adb shell pidof com.battlequiz.battle_quiz || echo "NOT RUNNING after monkey") > t/pid3.txt
-            adb logcat -d > t/logcat_full.txt
+          script: bash tools/emu_test.sh
+
       - name: Extract crash info
         if: always()
         run: |
