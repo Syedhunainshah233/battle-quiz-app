@@ -26,8 +26,8 @@ class WalletService extends ChangeNotifier {
 
   Duration get quizCooldownLeft =>
       _left(_nextQuizAtMs, AppConfig.quizCooldown.inMilliseconds);
-  Duration get adCooldownLeft =>
-      _left(_nextAdAtMs, AppConfig.adButtonCooldownSeconds * 1000);
+  // No timer on the ad button: every ad gives UC right away.
+  Duration get adCooldownLeft => Duration.zero;
 
   // ---------------------------------------------------------- init / save
   Future<void> init() async {
@@ -72,7 +72,7 @@ class WalletService extends ChangeNotifier {
   /// Rewarded ad watched completely: +1 UC.
   Future<void> claimAdReward() async {
     _nextAdAtMs = DateTime.now()
-        .add(const Duration(seconds: AppConfig.adButtonCooldownSeconds))
+        .add(Duration.zero)
         .millisecondsSinceEpoch;
     coins += AppConfig.ucPerAd;
     totalEarned += AppConfig.ucPerAd;

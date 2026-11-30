@@ -17,7 +17,6 @@ class AppConfig {
   // ---- Fake UC (game points, no real value) ----
   static const ucPerQuiz = 1; // finish a quiz = 1 UC
   static const ucPerAd = 1; // watch 1 rewarded ad = 1 UC
-  static const adButtonCooldownSeconds = 30; // gap between two ad rewards
 
   /// Shop: (price in UC, badge name, emoji)
   static const shopTiers = <(int, String, String)>[
