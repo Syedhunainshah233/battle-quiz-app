@@ -19,15 +19,15 @@ class ResultScreen extends StatefulWidget {
 class _ResultScreenState extends State<ResultScreen> {
   final _wallet = WalletService.instance;
   bool _busy = false;
-  bool _claimed = false;
-  String? _message;
+  bool _bonusClaimed = false;
+  String _message = '+${AppConfig.ucPerQuiz} UC for finishing the quiz!';
   bool _error = false;
   Timer? _tick;
 
   @override
   void initState() {
     super.initState();
-    _wallet.startQuizCooldown(); // quiz complete: waiting timer starts
+    _wallet.completeQuiz(); // +1 UC and the waiting timer starts
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
     });
@@ -39,19 +39,14 @@ class _ResultScreenState extends State<ResultScreen> {
     super.dispose();
   }
 
-  Future<void> _claim() async {
+  Future<void> _claimBonus() async {
     setState(() => _busy = true);
     final watched = await AdsService.instance.showRewarded();
     if (watched) {
-      try {
-        await _wallet.claimAdReward();
-        _claimed = true;
-        _error = false;
-        _message = '+${AppConfig.ucPerAd} UC added to your wallet!';
-      } catch (_) {
-        _error = true;
-        _message = 'Could not save your reward. Check your internet and try again.';
-      }
+      await _wallet.claimAdReward();
+      _bonusClaimed = true;
+      _error = false;
+      _message = '+${AppConfig.ucPerAd} UC bonus added!';
     } else {
       AdsService.instance.refill();
       _error = true;
@@ -145,24 +140,23 @@ class _ResultScreenState extends State<ResultScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 28),
-                if (_message != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: Text(_message!,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: _error ? kRed : kGreen)),
-                  ),
-                if (!_claimed)
+                const SizedBox(height: 26),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: Text(_message,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                          color: _error ? kRed : kGreen)),
+                ),
+                if (!_bonusClaimed)
                   GradientButton(
                     label: _busy
                         ? 'Loading...'
-                        : 'Watch ad • Get ${AppConfig.ucPerAd} UC',
+                        : 'Watch ad • Get ${AppConfig.ucPerAd} more UC',
                     icon: _busy ? null : Icons.play_circle_fill_rounded,
-                    onPressed: _busy ? null : _claim,
+                    onPressed: _busy ? null : _claimBonus,
                   ),
                 const SizedBox(height: 16),
                 GlassCard(

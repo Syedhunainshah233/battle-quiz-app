@@ -6,19 +6,53 @@ import '../data/legal_text.dart';
 import '../services/wallet_service.dart';
 import '../widgets/ui.dart';
 import 'legal_screen.dart';
-import 'withdraw_screen.dart';
+import 'shop_screen.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
 
-  void _copy(BuildContext context, String text, String what) {
+class _SettingsScreenState extends State<SettingsScreen> {
+  final _w = WalletService.instance;
+
+  void _copy(String text, String what) {
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text('$what copied')));
   }
 
-  void _open(BuildContext context, LegalDoc doc) => Navigator.push(
+  void _open(LegalDoc doc) => Navigator.push(
       context, MaterialPageRoute(builder: (_) => LegalScreen(doc: doc)));
+
+  Future<void> _reset() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: kCard,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Text('Reset progress?'),
+        content: const Text(
+            'Your UC, badges and stats on this phone will be erased. This cannot be undone.',
+            style: TextStyle(height: 1.5)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Reset', style: TextStyle(color: kRed))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await _w.resetAll();
+    if (!mounted) return;
+    setState(() {});
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Progress reset')));
+  }
 
   Widget _tile({
     required IconData icon,
@@ -76,39 +110,36 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final w = WalletService.instance;
+    final badge = _w.topBadge;
     return GameScaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
           children: [
-            _group('Account', [
+            _group('Game', [
               _tile(
-                icon: Icons.badge_rounded,
-                title: 'My User ID',
-                subtitle: w.online ? w.uid : 'Test mode (saved on this phone)',
-                trailing: w.online
-                    ? const Icon(Icons.copy_rounded,
-                        size: 18, color: Colors.white54)
-                    : null,
-                onTap: w.online ? () => _copy(context, w.uid, 'User ID') : null,
-              ),
-              _tile(
-                icon: Icons.account_balance_wallet_rounded,
-                title: 'Withdraw & my requests',
-                subtitle:
-                    'Minimum ${AppConfig.minWithdraw} UC  •  ${AppConfig.processingDays} days to process',
+                icon: Icons.storefront_rounded,
+                title: 'Shop',
+                subtitle: 'Spend fake UC on fun badges',
                 color: kGreen,
                 onTap: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const WithdrawScreen())),
+                    MaterialPageRoute(builder: (_) => const ShopScreen())),
               ),
               _tile(
                 icon: Icons.bar_chart_rounded,
                 title: 'My stats',
                 subtitle:
-                    'Total earned: ${w.totalEarned} UC  •  Quizzes completed: ${w.quizzesDone}',
+                    'Total earned: ${_w.totalEarned} UC  •  Quizzes completed: ${_w.quizzesDone}'
+                    '${badge == null ? '' : '\nRank: ${badge.$2} ${badge.$1}'}',
                 color: kCyan,
+              ),
+              _tile(
+                icon: Icons.restart_alt_rounded,
+                title: 'Reset my progress',
+                subtitle: 'Erase UC, badges and stats on this phone',
+                color: kRed,
+                onTap: _reset,
               ),
             ]),
             _group('Legal', [
@@ -116,20 +147,20 @@ class SettingsScreen extends StatelessWidget {
                 icon: Icons.privacy_tip_rounded,
                 title: 'Privacy Policy',
                 color: kCyan,
-                onTap: () => _open(context, privacyPolicy),
+                onTap: () => _open(privacyPolicy),
               ),
               _tile(
                 icon: Icons.description_rounded,
                 title: 'Terms & Conditions',
                 color: kCyan,
-                onTap: () => _open(context, termsDoc),
+                onTap: () => _open(termsDoc),
               ),
               _tile(
                 icon: Icons.info_rounded,
                 title: 'Disclaimer',
-                subtitle: 'This is only a quiz game, not the real PUBG',
+                subtitle: 'This is only a quiz game. UC are fake.',
                 color: kCyan,
-                onTap: () => _open(context, disclaimerDoc),
+                onTap: () => _open(disclaimerDoc),
               ),
             ]),
             _group('Support', [
@@ -140,38 +171,7 @@ class SettingsScreen extends StatelessWidget {
                 trailing: const Icon(Icons.copy_rounded,
                     size: 18, color: Colors.white54),
                 color: kGreen,
-                onTap: () => _copy(context, AppConfig.supportEmail, 'Email'),
-              ),
-              _tile(
-                icon: Icons.delete_outline_rounded,
-                title: 'Delete my data',
-                subtitle: 'Email us with your User ID',
-                color: kRed,
-                onTap: () => showDialog<void>(
-                  context: context,
-                  builder: (_) => AlertDialog(
-                    backgroundColor: kCard,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24)),
-                    title: const Text('Data deletion request'),
-                    content: Text(
-                      'Send an email to ${AppConfig.supportEmail} and include your '
-                      'User ID. We will delete your data within 30 days.',
-                      style: const TextStyle(height: 1.5),
-                    ),
-                    actions: [
-                      TextButton(
-                          onPressed: () {
-                            _copy(context, AppConfig.supportEmail, 'Email');
-                            Navigator.pop(context);
-                          },
-                          child: const Text('Copy email')),
-                      TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: const Text('Close')),
-                    ],
-                  ),
-                ),
+                onTap: () => _copy(AppConfig.supportEmail, 'Email'),
               ),
             ]),
             _group('About', [
@@ -182,8 +182,7 @@ class SettingsScreen extends StatelessWidget {
               ),
             ]),
             const Text(
-              'Unofficial fan-made quiz game. Not affiliated with KRAFTON, '
-              'PUBG Studios or Tencent.',
+              'This is only a quiz game. UC are fake points for fun, with no real value.',
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.white38, fontSize: 12),
             ),

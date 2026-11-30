@@ -11,7 +11,7 @@ import '../widgets/banner_ad_widget.dart';
 import '../widgets/ui.dart';
 import 'quiz_screen.dart';
 import 'settings_screen.dart';
-import 'withdraw_screen.dart';
+import 'shop_screen.dart';
 
 String formatDuration(Duration d) {
   final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
@@ -68,14 +68,11 @@ class _HomeScreenState extends State<HomeScreen> {
             style: TextStyle(fontWeight: FontWeight.w800)),
         content: const SingleChildScrollView(
           child: Text(
-            '• This is only a QUIZ game. It is not the real PUBG game.\n\n'
-            '• It is an unofficial fan-made app with no connection to '
-            'KRAFTON, PUBG Studios or Tencent.\n\n'
-            '• The quiz teaches facts about weapons, ammo and gear. '
-            'Everything else is just for fun.\n\n'
-            '• "UC" in this app are reward points. When you withdraw, the '
-            'app owner (not Krafton) delivers the UC within '
-            '${AppConfig.processingDays} days.',
+            '• This is only a QUIZ game.\n\n'
+            '• UC in this app are FAKE points, just for fun. They have no real '
+            'value and cannot be exchanged for real UC, money or prizes.\n\n'
+            '• You earn 1 UC for finishing a quiz and 1 UC for watching an ad. '
+            'Spend them in the Shop on fun badges.',
             style: TextStyle(height: 1.45),
           ),
         ),
@@ -137,22 +134,6 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
               children: [
                 FadeSlide(index: 0, child: _header(context)),
-                if (!_wallet.online) ...[
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: kCyan.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: kCyan.withValues(alpha: 0.35)),
-                    ),
-                    child: const Text(
-                      'TEST MODE: UC are saved on this phone only.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 12),
-                    ),
-                  ),
-                ],
                 const SizedBox(height: 16),
                 FadeSlide(index: 1, child: _WalletCard(coins: _wallet.coins)),
                 const SizedBox(height: 12),
@@ -219,8 +200,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const FadeSlide(index: 8, child: _HowItWorks()),
                 const SizedBox(height: 14),
                 const Text(
-                  'Unofficial fan-made quiz game. Not affiliated with KRAFTON, '
-                  'PUBG Studios or Tencent. This is not the real PUBG game.',
+                  'This is only a quiz game. UC are fake points for fun, with no real value.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white38, fontSize: 11.5),
                 ),
@@ -285,8 +265,16 @@ class _WalletCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const min = AppConfig.minWithdraw;
-    final progress = (coins / min).clamp(0.0, 1.0);
+    final w = WalletService.instance;
+    (int, String, String)? next;
+    for (final t in AppConfig.shopTiers) {
+      if (!w.ownedTiers.contains(t.$1)) {
+        next = t;
+        break;
+      }
+    }
+    final progress = next == null ? 1.0 : (coins / next.$1).clamp(0.0, 1.0);
+    final badge = w.topBadge;
     const ink = Color(0xFF2B1400);
     return Container(
       padding: const EdgeInsets.all(20),
@@ -323,9 +311,9 @@ class _WalletCard extends StatelessWidget {
                   color: Colors.black.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Text('Min. withdraw $min UC',
+                child: const Text('FAKE UC • FOR FUN',
                     style: TextStyle(
-                        color: ink, fontSize: 11, fontWeight: FontWeight.w700)),
+                        color: ink, fontSize: 11, fontWeight: FontWeight.w800)),
               ),
             ],
           ),
@@ -350,6 +338,13 @@ class _WalletCard extends StatelessWidget {
                       fontSize: 20, fontWeight: FontWeight.w800, color: ink)),
             ],
           ),
+          if (badge != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text('Rank: ${badge.$2} ${badge.$1}',
+                  style: const TextStyle(
+                      color: ink, fontWeight: FontWeight.w800)),
+            ),
           const SizedBox(height: 14),
           TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: progress),
@@ -370,9 +365,11 @@ class _WalletCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  coins >= min
-                      ? 'Ready to withdraw!'
-                      : '${min - coins} UC to go  ($coins / $min)',
+                  next == null
+                      ? 'All badges unlocked!'
+                      : coins >= next.$1
+                          ? '${next.$3} ${next.$2} is ready to buy!'
+                          : '${next.$1 - coins} UC to ${next.$3} ${next.$2}',
                   style: const TextStyle(
                       color: ink, fontWeight: FontWeight.w700),
                 ),
@@ -387,8 +384,8 @@ class _WalletCard extends StatelessWidget {
                       const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                 ),
                 onPressed: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const WithdrawScreen())),
-                child: const Text('Withdraw',
+                    MaterialPageRoute(builder: (_) => const ShopScreen())),
+                child: const Text('Shop',
                     style: TextStyle(fontWeight: FontWeight.w800)),
               ),
             ],
@@ -583,11 +580,11 @@ class _HowItWorks extends StatelessWidget {
           _step(1,
               'Pick a quiz: ${AppConfig.questionsPerQuiz} fresh random questions every time.'),
           _step(2,
-              'Finish it, then watch 1 ad to earn ${AppConfig.ucPerAd} UC.'),
+              'Finish it to earn ${AppConfig.ucPerQuiz} UC. Watch an ad for ${AppConfig.ucPerAd} more.'),
           _step(3,
               'The next quiz unlocks after ${AppConfig.quizCooldown.inMinutes} minutes.'),
           _step(4,
-              'Reach ${AppConfig.minWithdraw} UC and withdraw. Requests take ${AppConfig.processingDays} days.'),
+              'Spend your fake UC in the Shop on fun badges (${AppConfig.shopTiers.map((t) => t.$1).join(' / ')} UC).'),
         ],
       ),
     );

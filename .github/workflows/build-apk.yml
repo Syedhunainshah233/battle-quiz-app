@@ -67,20 +67,6 @@ jobs:
           # naye Flutter templates mein adaptive icon ho to wo plain icon ko override na kare
           rm -f app/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
 
-      - name: Firebase (only if google-services.json is in repo)
-        if: hashFiles('android-config/google-services.json') != ''
-        run: |
-          cp android-config/google-services.json app/android/app/
-          S=$(ls app/android/settings.gradle* | head -1)
-          A=$(ls app/android/app/build.gradle* | head -1)
-          if [[ $S == *.kts ]]; then
-            sed -i 's#^plugins {#plugins {\n    id("com.google.gms.google-services") version "4.4.2" apply false#' $S
-            sed -i 's#^plugins {#plugins {\n    id("com.google.gms.google-services")#' $A
-          else
-            sed -i 's#^plugins {#plugins {\n    id "com.google.gms.google-services" version "4.4.2" apply false#' $S
-            sed -i 's#^plugins {#plugins {\n    id "com.google.gms.google-services"#' $A
-          fi
-
       - name: Get packages & analyze
         working-directory: app
         run: |

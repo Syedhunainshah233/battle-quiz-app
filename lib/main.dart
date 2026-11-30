@@ -1,4 +1,3 @@
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -17,15 +16,8 @@ Future<void> main() async {
     systemNavigationBarColor: kBg,
     systemNavigationBarIconBrightness: Brightness.light,
   ));
-  var firebaseReady = false;
-  try {
-    await Firebase.initializeApp(); // android/app/google-services.json se
-    firebaseReady = true;
-  } catch (_) {
-    // Firebase setup nahi: app TEST MODE (local wallet) mein chalegi
-  }
   await QuestionBank.init();
-  await WalletService.instance.init(firebaseReady: firebaseReady);
+  await WalletService.instance.init();
   try {
     await AdsService.instance.init();
   } catch (_) {}

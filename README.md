@@ -1,33 +1,26 @@
 # Battle Quiz (Flutter Android)
 
-PUBG ki guns, ammo, armor/suit aur gaariyon ka quiz. Unofficial fan-made app.
+A quiz game about weapons, ammo, armor and vehicles. **This is only a quiz game. UC are fake points for fun.**
 
 ## Flow
-- Quiz: 10 random sawal (har baar naye), har sawal par 15 second
-- Quiz poora karo -> 1 rewarded ad dekho -> **1 UC**
-- Quiz ke baad **5 minute** ka intezar, phir naya random quiz
-- Home par "Watch Ad" button: 1 ad = 1 UC (30 second gap)
-- Minimum withdrawal **660 UC**; request ke baad "3-5 din" ka message; status: Processing / Paid / Rejected
-- Settings: User ID, requests, Privacy Policy, Terms, Disclaimer, contact, data delete request
+- Quiz: 10 random questions (new every time), 15 seconds each
+- Finish a quiz = **1 UC**. Watch a rewarded ad = **1 UC** (home button, or bonus on the result screen)
+- After every quiz: **5 minute** wait, then a new random quiz
+- Shop: fun badges for **660 / 1500 / 5000 UC** (fake UC, no real value)
+- Settings: shop, stats, reset progress, Privacy Policy, Terms, Disclaimer, contact
 - Ads: AdMob (banner, interstitial, rewarded) + Unity Ads (backup)
+- No account, no server: everything is saved on the phone
 
 ## Files
-- `lib/config.dart`: reward, cooldown, minimum withdraw, ad IDs, email
-- `lib/data/game_data.dart`: guns, ammo, armor, vehicles ka data
-- `lib/data/question_bank.dart`: sawal banane ka engine
-- `IMAGE_LIST.md`: kaun si image kis naam se `assets/images/` mein rakhni hai
-- `tools/gen_legal.py`: Privacy/Terms/Disclaimer ka text (app + `docs/` website pages)
-- `firestore.rules`: Firebase security rules
+- `lib/config.dart`: rewards, cooldown, shop prices, email, ad IDs
+- `lib/data/game_data.dart`: guns, ammo, armor, vehicles data
+- `lib/data/question_bank.dart`: question engine
+- `IMAGE_LIST.md`: which image goes under which name in `assets/images/`
+- `tools/gen_legal.py`: Privacy / Terms / Disclaimer text (app + `docs/` web pages)
 
-## APK banana
-GitHub -> Actions -> **Build APK** -> Run workflow. Khatam hone par Releases mein `app-release.apk`.
+## Build the APK
+GitHub -> Actions -> **Build APK** -> Run workflow. When done, find `app-release.apk` under Releases.
 
-## Firebase / Ads
-1. Firebase project, Anonymous login ON, Firestore rules = `firestore.rules`
-2. `google-services.json` ko repo mein `android-config/google-services.json` par rakhein
-3. `config.dart` mein apne AdMob aur Unity IDs
-4. Withdrawals: Firestore `withdrawals` collection mein `status` ko `paid` ya `rejected` karein
-
-## Privacy Policy URL (Play Store ke liye)
-`docs/` folder GitHub Pages se publish hota hai:
+## Privacy Policy URL (for Play Store)
+Enable GitHub Pages (Settings -> Pages -> branch `main`, folder `/docs`):
 https://syedhunainshah233.github.io/battle-quiz-app/privacy-policy.html

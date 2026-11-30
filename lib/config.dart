@@ -1,38 +1,41 @@
-/// Saari settings yahan hain: reward, limits, links aur ad IDs.
+/// All settings in one place: rewards, cooldown, shop, links and ad IDs.
 class AppConfig {
   static const appName = 'Battle Quiz';
-  static const version = '1.1.0';
+  static const version = '1.2.0';
 
   // ---- Contact / legal ----
-  static const supportEmail = 'YOUR_EMAIL@gmail.com'; // <- apna email likhein
+  static const supportEmail = 'YOUR_EMAIL@gmail.com'; // <- put your email here
   static const privacyUrl =
       'https://syedhunainshah233.github.io/battle-quiz-app/privacy-policy.html';
 
   // ---- Quiz ----
   static const questionsPerQuiz = 10;
   static const secondsPerQuestion = 15;
-  static const quizCooldown = Duration(minutes: 5); // quiz ke baad intezar
+  static const quizCooldown = Duration(minutes: 5); // wait after each quiz
 
-  // ---- Reward / Wallet ----
-  static const ucPerAd = 1; // 1 rewarded ad poora dekho = 1 UC
-  static const adButtonCooldownSeconds = 30; // do ad-rewards ke beech
-  static const minWithdraw = 660;
-  static const processingDays = '3-5';
+  // ---- Fake UC (game points, no real value) ----
+  static const ucPerQuiz = 1; // finish a quiz = 1 UC
+  static const ucPerAd = 1; // watch 1 rewarded ad = 1 UC
+  static const adButtonCooldownSeconds = 30; // gap between two ad rewards
 
-  /// Withdrawal options (UC).
-  static const withdrawPacks = <int>[660, 1800, 3850];
+  /// Shop: (price in UC, badge name, emoji)
+  static const shopTiers = <(int, String, String)>[
+    (660, 'Silver Soldier', '🥈'),
+    (1500, 'Gold Commander', '🥇'),
+    (5000, 'Legend', '👑'),
+  ];
 
   // ---- Ads ----
   static const interstitialEveryNQuizzes = 2;
 
-  // AdMob: yeh Google ke TEST IDs hain. Release se pehle apne IDs lagayein.
+  // AdMob: these are Google TEST IDs. Put your own IDs before release.
   static const admobBannerId = 'ca-app-pub-3940256099942544/6300978111';
   static const admobInterstitialId = 'ca-app-pub-3940256099942544/1033173712';
   static const admobRewardedId = 'ca-app-pub-3940256099942544/5224354917';
 
-  // Unity Ads (AdMob ka ad na mile to backup)
+  // Unity Ads (backup when AdMob has no ad)
   static const unityGameId = 'YOUR_UNITY_ANDROID_GAME_ID';
   static const unityInterstitialPlacement = 'Interstitial_Android';
   static const unityRewardedPlacement = 'Rewarded_Android';
-  static const unityTestMode = true; // release mein false
+  static const unityTestMode = true; // false for release
 }
