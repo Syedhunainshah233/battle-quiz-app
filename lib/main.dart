@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -26,7 +27,8 @@ Future<void> main() async {
 }
 
 class BattleQuizApp extends StatelessWidget {
-  const BattleQuizApp({super.key});
+  final Widget? home;
+  const BattleQuizApp({super.key, this.home});
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +60,9 @@ class BattleQuizApp extends StatelessWidget {
           TargetPlatform.android: ZoomPageTransitionsBuilder(),
         }),
       ),
-      builder: (context, child) => ColoredBox(
+      builder: (context, child) => kIsWeb
+          ? child ?? const SizedBox()
+          : ColoredBox(
         color: kBg,
         child: Column(
           children: [
@@ -78,7 +82,7 @@ class BattleQuizApp extends StatelessWidget {
           ],
         ),
       ),
-      home: const MainShell(),
+      home: home ?? const MainShell(),
     );
   }
 }

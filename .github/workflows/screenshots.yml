@@ -1,0 +1,53 @@
+name: Store screenshots
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Web shell + build
+        run: |
+          flutter create --org com.battlequiz --project-name battle_quiz --platforms web app
+          rm -rf app/lib app/test
+          cp -r lib app/lib
+          cp -r assets app/assets
+          cp pubspec.yaml app/pubspec.yaml
+          cd app
+          flutter pub upgrade --major-versions
+          flutter build web --release -t lib/shot_main.dart
+      - name: Take screenshots
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          (cd app/build/web && python3 -m http.server 8080 >/dev/null 2>&1 &)
+          sleep 3
+          mkdir shots
+          python3 - <<'PY'
+          import asyncio
+          from playwright.async_api import async_playwright
+          async def main():
+              async with async_playwright() as p:
+                  b = await p.chromium.launch()
+                  for i, name in enumerate(['home', 'quiz', 'result', 'shop'], 1):
+                      ctx = await b.new_context(viewport={'width': 360, 'height': 720}, device_scale_factor=3)
+                      pg = await ctx.new_page()
+                      await pg.goto(f'http://localhost:8080/?screen={name}')
+                      await pg.wait_for_timeout(15000)
+                      await pg.screenshot(path=f'shots/{i}_{name}.png')
+                      await ctx.close()
+                  await b.close()
+          asyncio.run(main())
+          PY
+          ls -la shots
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: shots-${{ github.run_number }}
+          name: Store screenshots ${{ github.run_number }}
+          files: shots/*.png
