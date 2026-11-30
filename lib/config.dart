@@ -1,6 +1,6 @@
 /// All settings in one place: rewards, cooldown, shop, links and ad IDs.
 class AppConfig {
-  static const appName = 'Battle Quiz - Free Uc';
+  static const appName = 'UC Quiz Reward - Earn UC';
   static const version = '1.2.1';
 
   // ---- Contact / legal ----

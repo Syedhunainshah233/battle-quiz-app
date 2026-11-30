@@ -1,4 +1,4 @@
-# Battle Quiz - Free Uc (Flutter Android)
+# UC Quiz Reward - Earn UC (Flutter Android)
 
 A quiz game about weapons, ammo, armor and vehicles. **This is only a quiz game.** (UC are fake points; this is stated in the Privacy/Terms/Disclaimer pages only.)
 
