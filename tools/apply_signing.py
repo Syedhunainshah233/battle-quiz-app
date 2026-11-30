@@ -4,7 +4,7 @@ f = glob.glob('app/android/app/build.gradle*')[0]
 s = open(f).read()
 if f.endswith('.kts'):
     block = '''
-    val keyProps = java.util.Properties().apply { load(java.io.FileInputStream(rootProject.file("key.properties"))) }
+    val keyProps = Properties().apply { load(FileInputStream(rootProject.file("key.properties"))) }
     signingConfigs {
         create("release") {
             keyAlias = keyProps["keyAlias"] as String
@@ -15,6 +15,7 @@ if f.endswith('.kts'):
     }
     '''
     s = s.replace('buildTypes {', block + 'buildTypes {', 1)
+    s = 'import java.io.FileInputStream\nimport java.util.Properties\n\n' + s
     s = re.sub(r'signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)',
                'signingConfig = signingConfigs.getByName("release")', s)
 else:

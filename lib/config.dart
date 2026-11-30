@@ -29,10 +29,10 @@ class AppConfig {
   // ---- Ads ----
 
   // AdMob: these are Google TEST IDs. Put your own IDs before release.
-  static const admobBannerId = 'ca-app-pub-3940256099942544/6300978111';
-  static const admobInterstitialId = 'ca-app-pub-3940256099942544/1033173712';
-  static const admobAppOpenId = 'ca-app-pub-3940256099942544/9257395921';
-  static const admobRewardedId = 'ca-app-pub-3940256099942544/5224354917';
+  static const admobBannerId = 'ca-app-pub-8064134362670148/9156376578';
+  static const admobInterstitialId = 'ca-app-pub-8064134362670148/3649286063';
+  static const admobAppOpenId = 'ca-app-pub-8064134362670148/2336204393';
+  static const admobRewardedId = 'ca-app-pub-8064134362670148/8462629041';
 
   // Unity Ads (backup when AdMob has no ad)
   static const unityGameId = 'YOUR_UNITY_ANDROID_GAME_ID';
