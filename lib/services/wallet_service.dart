@@ -172,10 +172,10 @@ class WalletService extends ChangeNotifier {
     required String playerName,
   }) async {
     if (amount < AppConfig.minWithdraw) {
-      throw Exception('Minimum withdrawal ${AppConfig.minWithdraw} UC hai');
+      throw Exception('Minimum withdrawal is ${AppConfig.minWithdraw} UC');
     }
     if (!online) {
-      if (coins < amount) throw Exception('Balance kaafi nahi hai');
+      if (coins < amount) throw Exception('Not enough balance');
       coins -= amount;
       _localWithdrawals.insert(
           0,
@@ -189,7 +189,7 @@ class WalletService extends ChangeNotifier {
     await _db.runTransaction((tx) async {
       final snap = await tx.get(_userRef);
       final current = (snap.data()?['coins'] ?? 0) as int;
-      if (current < amount) throw Exception('Balance kaafi nahi hai');
+      if (current < amount) throw Exception('Not enough balance');
       tx.update(_userRef, {'coins': current - amount});
       tx.set(_db.collection('withdrawals').doc(), {
         'uid': uid,

@@ -19,12 +19,8 @@ class AppConfig {
   static const minWithdraw = 660;
   static const processingDays = '3-5';
 
-  /// (UC, approx. store price). Qeemat sirf andaza hai, mulk ke hisaab se badalti hai.
-  static const withdrawPacks = <(int, String)>[
-    (660, r'$9.99'),
-    (1800, r'$24.99'),
-    (3850, r'$49.99'),
-  ];
+  /// Withdrawal options (UC).
+  static const withdrawPacks = <int>[660, 1800, 3850];
 
   // ---- Ads ----
   static const interstitialEveryNQuizzes = 2;

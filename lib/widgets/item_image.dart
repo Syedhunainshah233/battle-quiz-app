@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../data/question_bank.dart';
-import '../main.dart';
+import 'ui.dart';
 
-/// Tasveer dikhata hai. Asset na ho to placeholder.
+/// Shows the item picture. If the asset is missing, a placeholder is shown.
 class ItemImage extends StatelessWidget {
   final String? imageKey;
   final String? label;
@@ -15,7 +15,7 @@ class ItemImage extends StatelessWidget {
     required this.imageKey,
     required this.label,
     required this.emoji,
-    this.height = 150,
+    this.height = 160,
   });
 
   @override
@@ -25,13 +25,20 @@ class ItemImage extends StatelessWidget {
       height: height,
       width: double.infinity,
       decoration: BoxDecoration(
-        color: kCard,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white12),
+        borderRadius: BorderRadius.circular(22),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withValues(alpha: 0.10),
+            Colors.white.withValues(alpha: 0.03),
+          ],
+        ),
+        border: Border.all(color: kOrange.withValues(alpha: 0.30)),
       ),
       child: path != null
           ? Padding(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(10),
               child: Image.asset(path,
                   fit: BoxFit.contain,
                   errorBuilder: (_, __, ___) => _placeholder()),
@@ -43,15 +50,16 @@ class ItemImage extends StatelessWidget {
   Widget _placeholder() => Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 44)),
+          Text(emoji, style: const TextStyle(fontSize: 46)),
           if (label != null) ...[
             const SizedBox(height: 6),
             Text(label!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.bold)),
+                style: const TextStyle(
+                    fontWeight: FontWeight.w800, fontSize: 16)),
           ],
           const SizedBox(height: 2),
-          const Text('Image jald aayegi',
+          const Text('Image coming soon',
               style: TextStyle(fontSize: 11, color: Colors.white38)),
         ],
       );

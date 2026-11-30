@@ -1,24 +1,28 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'config.dart';
 import 'data/question_bank.dart';
 import 'screens/home_screen.dart';
 import 'services/ads_service.dart';
 import 'services/wallet_service.dart';
-
-const kOrange = Color(0xFFF5A623);
-const kBg = Color(0xFF12151C);
-const kCard = Color(0xFF1E232E);
+import 'widgets/ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+    systemNavigationBarColor: kBg,
+    systemNavigationBarIconBrightness: Brightness.light,
+  ));
   var firebaseReady = false;
   try {
     await Firebase.initializeApp(); // android/app/google-services.json se
     firebaseReady = true;
   } catch (_) {
-    // Firebase setup nahi — app TEST MODE (local wallet) mein chalegi
+    // Firebase setup nahi: app TEST MODE (local wallet) mein chalegi
   }
   await QuestionBank.init();
   await WalletService.instance.init(firebaseReady: firebaseReady);
@@ -45,11 +49,21 @@ class BattleQuizApp extends StatelessWidget {
           brightness: Brightness.dark,
           primary: kOrange,
         ),
-        appBarTheme: const AppBarTheme(backgroundColor: kBg, centerTitle: true),
-        cardTheme: CardThemeData(
-          color: kCard,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
+          centerTitle: true,
         ),
+        snackBarTheme: const SnackBarThemeData(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: kCard,
+          contentTextStyle: TextStyle(color: Colors.white),
+        ),
+        pageTransitionsTheme: const PageTransitionsTheme(builders: {
+          TargetPlatform.android: ZoomPageTransitionsBuilder(),
+        }),
       ),
       home: const HomeScreen(),
     );

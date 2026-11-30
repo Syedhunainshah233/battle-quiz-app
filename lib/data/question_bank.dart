@@ -15,6 +15,14 @@ extension QuizCategoryInfo on QuizCategory {
         QuizCategory.vehicles => 'Vehicles',
         QuizCategory.mixed => 'Mixed Challenge',
       };
+  String get subtitle => switch (this) {
+        QuizCategory.guns => 'Types & categories',
+        QuizCategory.ammo => 'Which gun uses what',
+        QuizCategory.armor => 'Helmets, vests, bags',
+        QuizCategory.items => 'Heals, grenades, tips',
+        QuizCategory.vehicles => 'Cars & bikes',
+        QuizCategory.mixed => 'Everything, random',
+      };
   String get emoji => switch (this) {
         QuizCategory.guns => '🔫',
         QuizCategory.ammo => '🎯',
@@ -105,7 +113,7 @@ class QuestionBank {
         weapons.where((w) => w.type != null && w.type != tSpecial).toList();
 
     for (final w in [...typed, ...throwables]) {
-      qs.add(_mc(c, '${w.name} kis category ki weapon hai?', w.type!,
+      qs.add(_mc(c, 'Which category does the ${w.name} belong to?', w.type!,
           weaponTypes,
           imageKey: w.id, label: w.name));
     }
@@ -116,7 +124,7 @@ class QuestionBank {
           .map((x) => x.name)
           .toList();
       final pool = same.length >= 3 ? same : weapons.map((x) => x.name);
-      qs.add(_mc(c, 'Tasveer dekho: yeh kaunsi weapon hai?', w.name, pool,
+      qs.add(_mc(c, 'Look at the picture: which weapon is this?', w.name, pool,
           imageKey: w.id, identify: true));
     }
     return qs;
@@ -129,19 +137,19 @@ class QuestionBank {
     final withAmmo = weapons.where((w) => w.ammo != null).toList();
 
     for (final w in withAmmo) {
-      qs.add(_mc(c, '${w.name} kaunsi ammo use karti hai?', w.ammo!, ammoTypes,
+      qs.add(_mc(c, 'Which ammo does the ${w.name} use?', w.ammo!, ammoTypes,
           imageKey: w.id, label: w.name));
     }
     for (final a in ammoTypes) {
       final users = withAmmo.where((w) => w.ammo == a).toList()..shuffle(_rng);
       final others = withAmmo.where((w) => w.ammo != a).map((w) => w.name);
       for (var i = 0; i < min(2, users.length); i++) {
-        qs.add(_mc(c, 'Inmein se kaunsi weapon $a ammo use karti hai?',
+        qs.add(_mc(c, 'Which of these weapons uses $a ammo?',
             users[i].name, others,
             imageKey: ammoKey(a), label: a));
       }
       if (hasImage(ammoKey(a))) {
-        qs.add(_mc(c, 'Tasveer dekho: yeh kaunsi ammo hai?', a, ammoTypes,
+        qs.add(_mc(c, 'Look at the picture: which ammo is this?', a, ammoTypes,
             imageKey: ammoKey(a), identify: true));
       }
     }
@@ -154,24 +162,24 @@ class QuestionBank {
     final qs = <Question>[];
     for (final a in armors) {
       if (a.reduction != null) {
-        qs.add(_mc(c, '${a.name} kitna damage reduction deta hai?',
+        qs.add(_mc(c, 'How much damage reduction does the ${a.name} give?',
             a.reduction!, reductionPool,
             imageKey: a.id, label: a.name));
       }
       if (a.durability != null) {
-        qs.add(_mc(c, '${a.name} ki durability kitni hai?', a.durability!,
+        qs.add(_mc(c, 'What is the durability of the ${a.name}?', a.durability!,
             durabilityPool,
             imageKey: a.id, label: a.name));
       }
       final base = a.name.split(' (').first;
       if (a.level != null &&
           armors.where((x) => x.name.split(' (').first == base).length == 1) {
-        qs.add(_mc(c, '$base kis level ka gear hai?', 'Level ${a.level}',
+        qs.add(_mc(c, 'What level is the $base?', 'Level ${a.level}',
             const ['Level 1', 'Level 2', 'Level 3'],
             imageKey: a.id, label: base));
       }
       if (a.capacity != null) {
-        qs.add(_mc(c, '${a.name} kitni capacity barhata hai?', a.capacity!,
+        qs.add(_mc(c, 'How much carrying capacity does the ${a.name} add?', a.capacity!,
             capacityPool,
             imageKey: a.id, label: a.name));
       }
@@ -180,7 +188,7 @@ class QuestionBank {
             armors.where((x) => x.slot == a.slot && x.name != a.name).toList();
         qs.add(_mc(
             c,
-            'Tasveer dekho: yeh kaunsa ${a.slot == 'backpack' ? 'backpack' : a.slot} hai?',
+            'Look at the picture: which ${a.slot} is this?',
             a.name,
             same.map((x) => x.name),
             imageKey: a.id,
@@ -188,19 +196,19 @@ class QuestionBank {
       }
     }
     qs.addAll([
-      _fixed(c, 'Sab se zyada damage reduction wala helmet kaunsa hai?',
+      _fixed(c, 'Which helmet gives the most damage reduction?',
           'Spetsnaz Helmet (Level 3)', [
         'Motorcycle Helmet (Level 1)',
         'Military Helmet (Level 2)',
         'Police Vest (Level 1)'
       ]),
-      _fixed(c, 'Sab se zyada damage reduction wala vest kaunsa hai?',
+      _fixed(c, 'Which vest gives the most damage reduction?',
           'Military Vest (Level 3)', [
         'Police Vest (Level 1)',
         'Police Vest (Level 2)',
         'Motorcycle Helmet (Level 1)'
       ]),
-      _fixed(c, 'Sab se zyada capacity kaunsa backpack deta hai?',
+      _fixed(c, 'Which backpack gives the most capacity?',
           'Backpack (Level 3)',
           ['Backpack (Level 1)', 'Backpack (Level 2)', 'Utility Belt']),
     ]);
@@ -211,46 +219,55 @@ class QuestionBank {
   static List<Question> _items() {
     const c = QuizCategory.items;
     return [
-      _fixed(c, 'Med Kit health ko zyada se zyada kahan tak bharta hai?',
-          '100%', ['50%', '75%', '25%']),
-      _fixed(c, 'First Aid Kit health ko zyada se zyada kahan tak bharta hai?',
-          '75%', ['50%', '100%', '25%']),
-      _fixed(c, 'Bandage health ko zyada se zyada kahan tak bharta hai?',
-          '75%', ['100%', '50%', '25%']),
-      _fixed(c, 'Energy Drink, Painkiller aur Adrenaline Syringe kya barhate hain?',
+      _fixed(c, 'How high can a Med Kit heal your health?', '100%',
+          ['50%', '75%', '25%']),
+      _fixed(c, 'How high can a First Aid Kit heal your health?', '75%',
+          ['50%', '100%', '25%']),
+      _fixed(c, 'How high can a Bandage heal your health?', '75%',
+          ['100%', '50%', '25%']),
+      _fixed(c, 'Energy Drink, Painkiller and Adrenaline Syringe fill which bar?',
           'Boost bar', ['Ammo', 'Armor', 'Bag space']),
-      _fixed(c, 'Smoke Grenade ka asal kaam kya hai?',
-          'Dhuan phaila kar chhupna', ['Zyada damage', 'Health barhana', 'Gaari theek karna'],
+      _fixed(c, 'What is a Smoke Grenade mainly used for?',
+          'Hiding behind a smoke screen',
+          ['Dealing extra damage', 'Healing teammates', 'Repairing vehicles'],
           imageKey: 'smoke_grenade', label: 'Smoke Grenade'),
-      _fixed(c, 'Stun Grenade dushman ko kya karta hai?',
-          'Kuch der andha aur behra', ['Aag laga deta hai', 'Health barhata hai', 'Gaari uraata hai'],
+      _fixed(c, 'What does a Stun Grenade do to enemies?',
+          'Briefly blinds and deafens them',
+          ['Sets them on fire', 'Heals them', 'Launches their car'],
           imageKey: 'stun_grenade', label: 'Stun Grenade'),
-      _fixed(c, 'Molotov Cocktail kya karta hai?',
-          'Aag laga kar damage deta hai', ['Dhuan phailata hai', 'Dushman ko andha karta hai', 'Health barhata hai'],
+      _fixed(c, 'What does a Molotov Cocktail do?',
+          'Starts a fire that burns enemies',
+          ['Creates a smoke screen', 'Blinds enemies', 'Heals players'],
           imageKey: 'molotov_cocktail', label: 'Molotov Cocktail'),
-      _fixed(c, 'Frag Grenade kya karta hai?',
-          'Dhamake se damage deta hai', ['Sirf dhuan karta hai', 'Health barhata hai', 'Awaaz band karta hai'],
+      _fixed(c, 'What does a Frag Grenade do?',
+          'Explodes and deals damage',
+          ['Only makes smoke', 'Heals players', 'Silences gunshots'],
           imageKey: 'frag_grenade', label: 'Frag Grenade'),
-      _fixed(c, 'C4 ko kaise phatate hain?',
-          'Remote se, jab chahein', ['Khud ba khud 1 second mein', 'Sirf goli lagne se', 'Phat hi nahi sakta'],
+      _fixed(c, 'How is C4 detonated?',
+          'Remotely, when you choose',
+          ['Automatically after 1 second', 'Only when shot', 'It cannot explode'],
           imageKey: 'c4', label: 'C4'),
-      _fixed(c, 'Blue zone ke bahar rehne par kya hota hai?',
-          'Health kam hoti hai', ['Speed barhti hai', 'Kuch nahi hota', 'Ammo khatam hoti hai']),
-      _fixed(c, 'Red zone mein kya hota hai?',
-          'Bombing hoti hai', ['Health barhti hai', 'Gaariyan free milti hain', 'Kuch nahi hota']),
-      _fixed(c, 'Match jeetne par screen par kya likha aata hai?',
+      _fixed(c, 'What happens when you stay outside the blue zone?',
+          'You lose health',
+          ['You run faster', 'Nothing happens', 'Your ammo runs out']),
+      _fixed(c, 'What happens inside the red zone?',
+          'It gets bombed', ['You heal', 'Free vehicles appear', 'Nothing happens']),
+      _fixed(c, 'What is the famous line shown when you win a match?',
           'Winner Winner Chicken Dinner',
           ['Game Over', 'Mission Passed', 'Level Up']),
-      _fixed(c, 'Compensator ka asal kaam kya hai?',
-          'Recoil kam karna', ['Awaaz kam karna', 'Zoom barhana', 'Magazine barhana']),
-      _fixed(c, 'Suppressor ka asal kaam kya hai?',
-          'Awaaz aur muzzle flash kam karna', ['Recoil double karna', 'Zoom barhana', 'Health barhana']),
-      _fixed(c, 'Extended Magazine se kya milta hai?',
-          'Zyada goliyan', ['Zyada range', 'Zyada awaaz', 'Zyada health']),
-      _fixed(c, 'Khane ke bartan jaisi kaunsi melee weapon hai?',
+      _fixed(c, 'What is the main job of a Compensator?',
+          'Reduces recoil',
+          ['Reduces sound', 'Increases zoom', 'Increases magazine size']),
+      _fixed(c, 'What is the main job of a Suppressor?',
+          'Reduces gunshot sound and muzzle flash',
+          ['Doubles recoil', 'Increases zoom', 'Heals the player']),
+      _fixed(c, 'What does an Extended Magazine give you?',
+          'More bullets per magazine',
+          ['More range', 'More noise', 'More health']),
+      _fixed(c, 'Which melee weapon looks like a kitchen pan?',
           'Pan', ['Crowbar', 'Sickle', 'Machete'],
           imageKey: 'pan', label: 'Pan'),
-      _fixed(c, 'Kheti ke kaam aane wali kaunsi melee weapon hai?',
+      _fixed(c, 'Which melee weapon is a farming tool?',
           'Sickle', ['Pan', 'Crowbar', 'Pickaxe'],
           imageKey: 'sickle', label: 'Sickle'),
     ];
@@ -262,16 +279,16 @@ class QuestionBank {
     final qs = <Question>[];
     final two = vehicles.where((v) => v.twoWheel).map((v) => v.name).toList();
     for (final t in two) {
-      qs.add(_mc(c, 'Inmein se kaunsi gaari do pahiye (2 wheel) ki hai?', t,
+      qs.add(_mc(c, 'Which of these vehicles has two wheels?', t,
           confirmedCars));
     }
     for (final car in confirmedCars) {
-      qs.add(_mc(c, 'Inmein se kaunsi gaari 4 pahiye wali car/truck hai?', car,
+      qs.add(_mc(c, 'Which of these is a four-wheel car or truck?', car,
           two));
     }
     for (final v in vehicles) {
       if (!hasImage(v.id)) continue;
-      qs.add(_mc(c, 'Tasveer dekho: yeh kaunsi gaari hai?', v.name,
+      qs.add(_mc(c, 'Look at the picture: which vehicle is this?', v.name,
           vehicles.map((x) => x.name),
           imageKey: v.id, identify: true));
     }
