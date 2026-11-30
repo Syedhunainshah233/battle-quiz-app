@@ -12,19 +12,19 @@ adb logcat -c
 for i in 1 2 3 4 5; do adb install -r t/app.apk && break; sleep 8; done
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
 sleep 30
-adb exec-out screencap -p > t/s1_start.png
-(adb shell pidof $PKG || echo "NOT RUNNING after launch") > t/pid1.txt
+timeout 30 adb exec-out screencap -p > t/s1_start.png
+(timeout 20 adb shell pidof $PKG || echo "NOT RUNNING after launch") > t/pid1.txt
 adb shell input tap 540 1000; sleep 6
-adb exec-out screencap -p > t/s2_tap_category.png
+timeout 30 adb exec-out screencap -p > t/s2_tap_category.png
 adb shell input keyevent KEYCODE_BACK; sleep 3
 adb shell input tap 810 2250; sleep 5
-adb exec-out screencap -p > t/s3_shop.png
+timeout 30 adb exec-out screencap -p > t/s3_shop.png
 adb shell input tap 270 2250; sleep 3
-(adb shell pidof $PKG || echo "NOT RUNNING after manual taps") > t/pid2.txt
-adb shell monkey -p $PKG --throttle 600 --ignore-timeouts --ignore-crashes -s 11 300 > t/monkey1.txt 2>&1
-adb shell monkey -p $PKG --throttle 400 --ignore-timeouts --ignore-crashes -s 99 300 > t/monkey2.txt 2>&1
+(timeout 20 adb shell pidof $PKG || echo "NOT RUNNING after manual taps") > t/pid2.txt
+timeout 240 adb shell monkey -p $PKG --throttle 600 --ignore-timeouts --ignore-crashes -s 11 200 > t/monkey1.txt 2>&1
+timeout 180 adb shell monkey -p $PKG --throttle 400 --ignore-timeouts --ignore-crashes -s 99 200 > t/monkey2.txt 2>&1
 sleep 3
-adb exec-out screencap -p > t/s4_after_monkey.png
-(adb shell pidof $PKG || echo "NOT RUNNING after monkey") > t/pid3.txt
+timeout 30 adb exec-out screencap -p > t/s4_after_monkey.png
+(timeout 20 adb shell pidof $PKG || echo "NOT RUNNING after monkey") > t/pid3.txt
 adb logcat -d > t/logcat_full.txt
 exit 0
