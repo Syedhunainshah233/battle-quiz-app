@@ -110,6 +110,12 @@ class AdsService {
     }
   }
 
+  /// Ad na mile to dobara load karne ki koshish.
+  void refill() {
+    if (_rewarded == null) _loadRewarded();
+    if (!_unityRewardedReady) _loadUnityRewarded();
+  }
+
   bool get rewardedAvailable => _rewarded != null || _unityRewardedReady;
 
   /// true = user ne poora ad dekha aur bonus milna chahiye.

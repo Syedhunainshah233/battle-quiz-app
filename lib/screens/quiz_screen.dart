@@ -3,8 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../config.dart';
-import '../data/questions.dart';
+import '../data/question_bank.dart';
 import '../main.dart';
+import '../widgets/item_image.dart';
 import 'result_screen.dart';
 
 class QuizScreen extends StatefulWidget {
@@ -25,7 +26,7 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   void initState() {
     super.initState();
-    _questions = buildQuiz(widget.category, AppConfig.questionsPerQuiz);
+    _questions = QuestionBank.build(widget.category, AppConfig.questionsPerQuiz);
     _startTimer();
   }
 
@@ -86,56 +87,71 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   Widget build(BuildContext context) {
     final q = _questions[_index];
+    final low = _timeLeft <= 5;
     return Scaffold(
-      appBar: AppBar(title: Text('${widget.category.emoji} ${widget.category.title}')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Text('Sawal ${_index + 1}/${_questions.length}',
-                    style: const TextStyle(color: Colors.white70)),
-                const Spacer(),
-                Icon(Icons.timer, color: _timeLeft <= 5 ? Colors.red : kOrange),
-                const SizedBox(width: 4),
-                Text('$_timeLeft s',
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: _timeLeft <= 5 ? Colors.red : kOrange)),
+      appBar: AppBar(
+          title: Text('${widget.category.emoji} ${widget.category.title}')),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Text('Sawal ${_index + 1}/${_questions.length}',
+                      style: const TextStyle(color: Colors.white70)),
+                  const Spacer(),
+                  Icon(Icons.timer, color: low ? Colors.red : kOrange),
+                  const SizedBox(width: 4),
+                  Text('$_timeLeft s',
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: low ? Colors.red : kOrange)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              LinearProgressIndicator(
+                value: _timeLeft / AppConfig.secondsPerQuestion,
+                color: low ? Colors.red : kOrange,
+              ),
+              const SizedBox(height: 16),
+              if (q.imageKey != null) ...[
+                ItemImage(
+                  imageKey: q.imageKey,
+                  label: q.identify ? null : q.imageLabel,
+                  emoji: q.category.emoji,
+                ),
+                const SizedBox(height: 16),
               ],
-            ),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(
-              value: _timeLeft / AppConfig.secondsPerQuestion,
-              color: _timeLeft <= 5 ? Colors.red : kOrange,
-            ),
-            const SizedBox(height: 28),
-            Text(q.text,
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 24),
-            for (var i = 0; i < q.options.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Material(
-                  color: _optionColor(i),
-                  borderRadius: BorderRadius.circular(14),
-                  child: InkWell(
+              Text(q.text,
+                  style: const TextStyle(
+                      fontSize: 21, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 18),
+              for (var i = 0; i < q.options.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Material(
+                    color: _optionColor(i),
                     borderRadius: BorderRadius.circular(14),
-                    onTap: () => _answer(i),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
-                      child: Text(q.options[i], style: const TextStyle(fontSize: 17)),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => _answer(i),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 15, horizontal: 18),
+                        child: Text(q.options[i],
+                            style: const TextStyle(fontSize: 17)),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            const Spacer(),
-            Text('Score: $_score',
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white60)),
-          ],
+              const SizedBox(height: 8),
+              Text('Score: $_score',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white60)),
+            ],
+          ),
         ),
       ),
     );

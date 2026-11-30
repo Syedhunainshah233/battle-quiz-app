@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -18,9 +17,10 @@ class Withdrawal {
   Withdrawal(this.id, this.amount, this.playerId, this.status, this.createdAt);
 }
 
-/// User ka UC wallet.
-/// - Firebase setup ho (google-services.json) to Firestore par (online mode).
-/// - Firebase na ho to phone par local save (TEST MODE) — sirf testing ke liye.
+/// UC wallet.
+/// - Firebase ho (google-services.json) to Firestore par (online mode).
+/// - Firebase na ho to phone par local save (TEST MODE), sirf testing ke liye.
+/// Quiz cooldown aur ad cooldown phone par save hote hain.
 class WalletService extends ChangeNotifier {
   WalletService._();
   static final instance = WalletService._();
@@ -29,11 +29,12 @@ class WalletService extends ChangeNotifier {
   String uid = 'local';
   int coins = 0;
   int totalEarned = 0;
-  int _quizzesToday = 0;
-  String _lastQuizDate = '';
+  int quizzesDone = 0;
 
-  // ----- local (test) mode -----
   SharedPreferences? _prefs;
+  int _nextQuizAtMs = 0;
+  int _nextAdAtMs = 0;
+
   final List<Withdrawal> _localWithdrawals = [];
   final _localStream = StreamController<List<Withdrawal>>.broadcast();
 
@@ -41,13 +42,38 @@ class WalletService extends ChangeNotifier {
   DocumentReference<Map<String, dynamic>> get _userRef =>
       _db.collection('users').doc(uid);
 
-  String get _today => DateTime.now().toIso8601String().substring(0, 10);
+  // ---------------------------------------------------------- cooldowns
+  Duration _left(int atMs, int maxMs) {
+    var d = atMs - DateTime.now().millisecondsSinceEpoch;
+    if (d > maxMs) d = maxMs; // phone ki clock peeche karne se faida nahi
+    return Duration(milliseconds: d > 0 ? d : 0);
+  }
 
-  int get quizzesLeftToday => _lastQuizDate == _today
-      ? max(0, AppConfig.dailyQuizLimit - _quizzesToday)
-      : AppConfig.dailyQuizLimit;
+  Duration get quizCooldownLeft =>
+      _left(_nextQuizAtMs, AppConfig.quizCooldown.inMilliseconds);
+  Duration get adCooldownLeft =>
+      _left(_nextAdAtMs, AppConfig.adButtonCooldownSeconds * 1000);
+  bool get quizReady => quizCooldownLeft == Duration.zero;
+  bool get adReady => adCooldownLeft == Duration.zero;
 
+  /// Quiz poora hone par call hota hai: 5 minute ka intezar shuru.
+  Future<void> startQuizCooldown() async {
+    _nextQuizAtMs = DateTime.now()
+        .add(AppConfig.quizCooldown)
+        .millisecondsSinceEpoch;
+    quizzesDone++;
+    await _prefs?.setInt('nextQuizAt', _nextQuizAtMs);
+    await _prefs?.setInt('quizzesDone', quizzesDone);
+    notifyListeners();
+  }
+
+  // ---------------------------------------------------------- init
   Future<void> init({required bool firebaseReady}) async {
+    _prefs = await SharedPreferences.getInstance();
+    _nextQuizAtMs = _prefs!.getInt('nextQuizAt') ?? 0;
+    _nextAdAtMs = _prefs!.getInt('nextAdAt') ?? 0;
+    quizzesDone = _prefs!.getInt('quizzesDone') ?? 0;
+
     if (firebaseReady) {
       try {
         await _initOnline();
@@ -57,7 +83,7 @@ class WalletService extends ChangeNotifier {
         debugPrint('Firebase wallet failed, local mode: $e');
       }
     }
-    await _initLocal();
+    _initLocal();
   }
 
   Future<void> _initOnline() async {
@@ -70,8 +96,6 @@ class WalletService extends ChangeNotifier {
       await _userRef.set({
         'coins': 0,
         'totalEarned': 0,
-        'quizzesToday': 0,
-        'lastQuizDate': '',
         'lastEarnAt': Timestamp.fromMillisecondsSinceEpoch(0),
         'createdAt': FieldValue.serverTimestamp(),
       });
@@ -81,23 +105,21 @@ class WalletService extends ChangeNotifier {
       if (d == null) return;
       coins = (d['coins'] ?? 0) as int;
       totalEarned = (d['totalEarned'] ?? 0) as int;
-      _quizzesToday = (d['quizzesToday'] ?? 0) as int;
-      _lastQuizDate = (d['lastQuizDate'] ?? '') as String;
       notifyListeners();
     });
   }
 
-  Future<void> _initLocal() async {
-    _prefs = await SharedPreferences.getInstance();
-    coins = _prefs!.getInt('coins') ?? 0;
-    totalEarned = _prefs!.getInt('totalEarned') ?? 0;
-    _quizzesToday = _prefs!.getInt('quizzesToday') ?? 0;
-    _lastQuizDate = _prefs!.getString('lastQuizDate') ?? '';
-    final raw = _prefs!.getStringList('withdrawals') ?? [];
-    for (final s in raw) {
+  void _initLocal() {
+    final p = _prefs!;
+    coins = p.getInt('coins') ?? 0;
+    totalEarned = p.getInt('totalEarned') ?? 0;
+    for (final s in p.getStringList('withdrawals') ?? <String>[]) {
       final m = jsonDecode(s) as Map<String, dynamic>;
-      _localWithdrawals.add(Withdrawal(m['id'] as String, m['amount'] as int,
-          m['playerId'] as String, m['status'] as String,
+      _localWithdrawals.add(Withdrawal(
+          m['id'] as String,
+          m['amount'] as int,
+          m['playerId'] as String,
+          m['status'] as String,
           DateTime.tryParse(m['createdAt'] as String)));
     }
     notifyListeners();
@@ -107,8 +129,6 @@ class WalletService extends ChangeNotifier {
     final p = _prefs!;
     await p.setInt('coins', coins);
     await p.setInt('totalEarned', totalEarned);
-    await p.setInt('quizzesToday', _quizzesToday);
-    await p.setString('lastQuizDate', _lastQuizDate);
     await p.setStringList('withdrawals', [
       for (final w in _localWithdrawals)
         jsonEncode({
@@ -121,15 +141,18 @@ class WalletService extends ChangeNotifier {
     ]);
   }
 
-  /// Quiz pass karne par ek hi write mein reward (ad bonus samait).
-  Future<void> claimReward(int amount) async {
-    final today = _today;
-    final count = _lastQuizDate == today ? _quizzesToday + 1 : 1;
+  // ---------------------------------------------------------- rewards
+  /// Rewarded ad poora dekhne par 1 UC.
+  Future<void> claimAdReward() async {
+    const amount = AppConfig.ucPerAd;
+    _nextAdAtMs = DateTime.now()
+        .add(const Duration(seconds: AppConfig.adButtonCooldownSeconds))
+        .millisecondsSinceEpoch;
+    await _prefs?.setInt('nextAdAt', _nextAdAtMs);
+
     if (!online) {
       coins += amount;
       totalEarned += amount;
-      _quizzesToday = count;
-      _lastQuizDate = today;
       await _saveLocal();
       notifyListeners();
       return;
@@ -137,12 +160,12 @@ class WalletService extends ChangeNotifier {
     await _userRef.update({
       'coins': FieldValue.increment(amount),
       'totalEarned': FieldValue.increment(amount),
-      'quizzesToday': count,
-      'lastQuizDate': today,
       'lastEarnAt': FieldValue.serverTimestamp(),
     });
+    notifyListeners();
   }
 
+  // ---------------------------------------------------------- withdraw
   Future<void> requestWithdraw({
     required int amount,
     required String playerId,

@@ -13,14 +13,13 @@ service cloud.firestore {
         (request.resource.data.coins < resource.data.coins
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coins']))
         ||
-        // 2) Reward: ek write mein max 4 UC, aur 30 second mein ek dafa
-        (request.resource.data.coins >= resource.data.coins
-          && request.resource.data.coins - resource.data.coins <= 4
-          && request.resource.data.quizzesToday <= 10
+        // 2) Ad reward: ek dafa mein sirf +1 UC, aur do rewards ke beech kam se kam 15 second
+        (request.resource.data.coins == resource.data.coins + 1
+          && request.resource.data.totalEarned == resource.data.totalEarned + 1
           && request.resource.data.lastEarnAt == request.time
-          && request.time > resource.data.lastEarnAt + duration.value(30, 's')
+          && request.time > resource.data.lastEarnAt + duration.value(15, 's')
           && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['coins', 'totalEarned', 'quizzesToday', 'lastQuizDate', 'lastEarnAt']))
+               .hasOnly(['coins', 'totalEarned', 'lastEarnAt']))
       );
     }
 
@@ -31,7 +30,7 @@ service cloud.firestore {
       allow create: if request.auth != null
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'pending'
-        && request.resource.data.amount >= 100
+        && request.resource.data.amount >= 660
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.coins
            == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.coins
               - request.resource.data.amount;

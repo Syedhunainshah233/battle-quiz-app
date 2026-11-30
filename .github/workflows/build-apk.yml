@@ -31,6 +31,7 @@ jobs:
           flutter create --org com.battlequiz --project-name battle_quiz --platforms android app
           rm -rf app/lib app/test
           cp -r lib app/lib
+          cp -r assets app/assets
           cp pubspec.yaml app/pubspec.yaml
 
       - name: Configure Android (AdMob ID, internet, minSdk, app name)

@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'config.dart';
+import 'data/question_bank.dart';
 import 'screens/home_screen.dart';
 import 'services/ads_service.dart';
 import 'services/wallet_service.dart';
@@ -19,6 +20,7 @@ Future<void> main() async {
   } catch (_) {
     // Firebase setup nahi — app TEST MODE (local wallet) mein chalegi
   }
+  await QuestionBank.init();
   await WalletService.instance.init(firebaseReady: firebaseReady);
   try {
     await AdsService.instance.init();
