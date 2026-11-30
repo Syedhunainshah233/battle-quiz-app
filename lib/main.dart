@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'config.dart';
 import 'data/question_bank.dart';
-import 'screens/home_screen.dart';
+import 'screens/main_shell.dart';
 import 'services/ads_service.dart';
 import 'services/wallet_service.dart';
 import 'widgets/ui.dart';
@@ -57,7 +57,7 @@ class BattleQuizApp extends StatelessWidget {
           TargetPlatform.android: ZoomPageTransitionsBuilder(),
         }),
       ),
-      home: const HomeScreen(),
+      home: const MainShell(),
     );
   }
 }

@@ -7,11 +7,10 @@ import '../config.dart';
 import '../data/question_bank.dart';
 import '../services/ads_service.dart';
 import '../services/wallet_service.dart';
-import '../widgets/banner_ad_widget.dart';
 import '../widgets/ui.dart';
 import 'quiz_screen.dart';
 import 'settings_screen.dart';
-import 'shop_screen.dart';
+import 'main_shell.dart';
 
 String formatDuration(Duration d) {
   final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
@@ -119,8 +118,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return GameScaffold(
-      bottom: const SafeArea(
-          child: Center(heightFactor: 1, child: BannerAdWidget())),
       body: SafeArea(
         child: AnimatedBuilder(
           animation: _wallet,
@@ -195,12 +192,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 18),
                 const FadeSlide(index: 8, child: _HowItWorks()),
-                const SizedBox(height: 14),
-                const Text(
-                  'Battle Quiz • Test your knowledge',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white38, fontSize: 11.5),
-                ),
               ],
             );
           },
@@ -369,8 +360,7 @@ class _WalletCard extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                 ),
-                onPressed: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const ShopScreen())),
+                onPressed: () => mainTab.value = 1,
                 child: const Text('Shop',
                     style: TextStyle(fontWeight: FontWeight.w800)),
               ),

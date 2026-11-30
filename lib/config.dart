@@ -5,6 +5,7 @@ class AppConfig {
 
   // ---- Contact / legal ----
   static const supportEmail = 'YOUR_EMAIL@gmail.com'; // <- put your email here
+  static const pagesBase = 'https://syedhunainshah233.github.io/battle-quiz-app';
   static const privacyUrl =
       'https://syedhunainshah233.github.io/battle-quiz-app/privacy-policy.html';
 

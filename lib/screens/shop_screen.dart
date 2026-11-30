@@ -11,14 +11,14 @@ class ShopScreen extends StatelessWidget {
     final ok = await WalletService.instance.buyTier(price);
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(ok ? 'Unlocked: $name!' : 'Not enough UC yet.')));
+        content: Text(ok ? 'Claimed: $name!' : 'Not enough UC yet.')));
   }
 
   @override
   Widget build(BuildContext context) {
     final w = WalletService.instance;
     return GameScaffold(
-      appBar: AppBar(title: const Text('Shop')),
+      appBar: AppBar(title: const Text('Shop'), centerTitle: true),
       body: SafeArea(
         child: AnimatedBuilder(
           animation: w,
@@ -102,7 +102,7 @@ class _TierCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final canBuy = !owned && coins >= price;
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
@@ -114,47 +114,59 @@ class _TierCard extends StatelessWidget {
           width: owned ? 2 : 1,
         ),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              gradient: const LinearGradient(colors: kGoldGradient),
-            ),
-            child: Text(emoji, style: const TextStyle(fontSize: 30)),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name,
-                    style: const TextStyle(
-                        fontSize: 17, fontWeight: FontWeight.w900)),
-                const SizedBox(height: 2),
-                Text(
-                  owned
-                      ? 'Unlocked'
-                      : canBuy
-                          ? '$price UC'
-                          : '$price UC  •  ${price - coins} more needed',
-                  style: TextStyle(
-                      color: owned ? kGreen : Colors.white60, fontSize: 13),
+          Row(
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  color: Colors.black.withValues(alpha: 0.25),
                 ),
-              ],
-            ),
+                child: const UcIcon(size: 38),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('$emoji $name',
+                        style: const TextStyle(
+                            fontSize: 17, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const UcIcon(size: 16),
+                        const SizedBox(width: 6),
+                        Text('$price UC',
+                            style: const TextStyle(
+                                color: kOrange,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 14)),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              if (owned)
+                const Icon(Icons.check_circle_rounded, color: kGreen, size: 28),
+            ],
           ),
+          const SizedBox(height: 14),
           if (owned)
-            const Icon(Icons.check_circle_rounded, color: kGreen, size: 28)
+            const Text('Claimed',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: kGreen, fontWeight: FontWeight.w800))
           else
             GradientButton(
-              label: 'Buy',
+              label: canBuy ? 'Claim' : '${price - coins} UC more needed',
               onPressed: canBuy ? onBuy : null,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
-              fontSize: 14,
+              padding: const EdgeInsets.symmetric(vertical: 13),
+              fontSize: 15,
             ),
         ],
       ),
