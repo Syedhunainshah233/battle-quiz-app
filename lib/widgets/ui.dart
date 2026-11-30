@@ -266,7 +266,7 @@ class CoinChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('💎', style: TextStyle(fontSize: 15)),
+            const UcIcon(size: 20),
             const SizedBox(width: 6),
             AnimatedCount(
                 value: coins,
@@ -280,5 +280,38 @@ class CoinChip extends StatelessWidget {
                     fontSize: 12)),
           ],
         ),
+      );
+}
+
+/// Golden "UC" coin icon (replaces the diamond emoji).
+class UcIcon extends StatelessWidget {
+  final double size;
+  const UcIcon({super.key, this.size = 20});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFFFE08A), Color(0xFFFFB020), Color(0xFFC77700)],
+          ),
+          border: Border.all(color: const Color(0xFFFFF1B8), width: size * 0.06),
+          boxShadow: [
+            BoxShadow(
+                color: kOrange.withValues(alpha: 0.45),
+                blurRadius: size * 0.35),
+          ],
+        ),
+        child: Text('UC',
+            style: TextStyle(
+                fontSize: size * 0.42,
+                fontWeight: FontWeight.w900,
+                color: const Color(0xFF3A2000),
+                height: 1)),
       );
 }

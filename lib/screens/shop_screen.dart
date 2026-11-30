@@ -36,7 +36,7 @@ class ShopScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Text('💎', style: TextStyle(fontSize: 30)),
+                          const UcIcon(size: 34),
                           const SizedBox(width: 8),
                           AnimatedCount(
                             value: w.coins,

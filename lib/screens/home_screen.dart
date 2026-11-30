@@ -308,7 +308,7 @@ class _WalletCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              const Text('💎', style: TextStyle(fontSize: 32)),
+              const UcIcon(size: 36),
               const SizedBox(width: 8),
               AnimatedCount(
                 value: coins,
