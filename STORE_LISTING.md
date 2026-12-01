@@ -1,9 +1,9 @@
 # Google Play store listing (copy-paste)
 
-**App name (max 30):** UC Quiz Reward - Earn UC
+**App name (max 30):** Battle Quiz – UC Game
 **Short description (max 80):** Fun picture quizzes about guns, ammo, armor and vehicles. Collect UC points!
 **Full description:**
-UC Quiz Reward - Earn UC is a fun trivia game. Test your knowledge of weapons, ammo, armor, gear and vehicles with random 10-question quizzes and picture questions.
+Battle Quiz – UC Game is a fun trivia game. Test your knowledge of weapons, ammo, armor, gear and vehicles with random 10-question quizzes and picture questions.
 
 - 10 new random questions every quiz
 - Picture questions: can you name the gun, ammo or vehicle?
