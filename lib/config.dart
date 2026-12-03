@@ -10,6 +10,8 @@ class AppConfig {
       'https://syedhunainshah233.github.io/uc-quiz/privacy.html';
 
   // ---- Quiz ----
+  /// TEST BUILD ONLY (flutter build --dart-define=TEST_MODE=true): shows a "+1000 UC" button.
+  static const testMode = bool.fromEnvironment('TEST_MODE');
   static const questionsPerQuiz = 10;
   static const secondsPerQuestion = 15;
   static const quizCooldown = Duration(minutes: 5); // wait after each quiz

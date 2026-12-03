@@ -80,6 +80,14 @@ class WalletService extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Test builds only: instantly add UC.
+  Future<void> addTestCoins(int n) async {
+    coins += n;
+    totalEarned += n;
+    await _save();
+    notifyListeners();
+  }
+
   // ---------------------------------------------------------- shop
   /// Returns true if the badge was bought.
   Future<bool> buyTier(int price) async {

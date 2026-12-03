@@ -321,6 +321,21 @@ class _WalletCard extends StatelessWidget {
                       fontSize: 20, fontWeight: FontWeight.w800, color: ink)),
             ],
           ),
+          if (AppConfig.testMode)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                      foregroundColor: ink,
+                      side: const BorderSide(color: ink, width: 1.6)),
+                  onPressed: () => w.addTestCoins(1000),
+                  child: const Text('TEST: Give 1000 UC',
+                      style: TextStyle(fontWeight: FontWeight.w900)),
+                ),
+              ),
+            ),
           if (badge != null)
             Padding(
               padding: const EdgeInsets.only(top: 2),
