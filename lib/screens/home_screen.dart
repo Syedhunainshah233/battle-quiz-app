@@ -67,7 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
             style: TextStyle(fontWeight: FontWeight.w800)),
         content: const SingleChildScrollView(
           child: Text(
-            '• You earn 1 UC for finishing a quiz and 1 UC for watching an ad. '
+            '• You earn 1 UC for finishing a quiz. An optional bonus ad gives 1 more UC (up to ${AppConfig.maxAdsPerDay} a day). '
             'Spend them in the Shop on fun badges.',
             style: TextStyle(height: 1.45),
           ),
@@ -85,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _watchAd() async {
-    if (_adBusy) return;
+    if (_adBusy || _wallet.adsLeftToday <= 0) return;
     setState(() => _adBusy = true);
     final watched = await AdsService.instance.showRewarded();
     var msg = 'No ad available right now. Please try again in a moment.';
@@ -111,7 +111,6 @@ class _HomeScreenState extends State<HomeScreen> {
           content: Text('Next quiz unlocks in ${formatDuration(wait)}')));
       return;
     }
-    await AdsService.instance.showInterstitial(); // ad when quiz starts
     if (!mounted) return;
     Navigator.push(
         context, MaterialPageRoute(builder: (_) => QuizScreen(category: c)));
@@ -125,7 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
           animation: _wallet,
           builder: (context, _) {
             final wait = _wallet.quizCooldownLeft;
-            final adWait = _wallet.adCooldownLeft;
+            final adsLeft = _wallet.adsLeftToday;
             return ListView(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
               children: [
@@ -135,7 +134,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 12),
                 FadeSlide(
                   index: 2,
-                  child: _AdCard(busy: _adBusy, wait: adWait, onTap: _watchAd),
+                  child: _AdCard(busy: _adBusy, left: adsLeft, onTap: _watchAd),
                 ),
                 const SizedBox(height: 22),
                 FadeSlide(
@@ -395,13 +394,13 @@ class _WalletCard extends StatelessWidget {
 
 class _AdCard extends StatelessWidget {
   final bool busy;
-  final Duration wait;
+  final int left;
   final VoidCallback onTap;
-  const _AdCard({required this.busy, required this.wait, required this.onTap});
+  const _AdCard({required this.busy, required this.left, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final locked = wait > Duration.zero;
+    final locked = left <= 0;
     return GlassCard(
       child: Row(
         children: [
@@ -417,16 +416,19 @@ class _AdCard extends StatelessWidget {
             child: const Text('🎁', style: TextStyle(fontSize: 26)),
           ),
           const SizedBox(width: 14),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Free UC',
+                const Text('Bonus UC',
                     style:
                         TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                SizedBox(height: 2),
-                Text('Watch 1 ad = ${AppConfig.ucPerAd} UC',
-                    style: TextStyle(color: Colors.white60, fontSize: 13)),
+                const SizedBox(height: 2),
+                Text(
+                    locked
+                        ? 'Come back tomorrow'
+                        : 'Optional • $left left today',
+                    style: const TextStyle(color: Colors.white60, fontSize: 13)),
               ],
             ),
           ),
@@ -434,7 +436,7 @@ class _AdCard extends StatelessWidget {
             label: busy
                 ? 'Loading'
                 : locked
-                    ? '${wait.inSeconds}s'
+                    ? 'Done'
                     : 'Watch',
             icon: (busy || locked) ? null : Icons.play_arrow_rounded,
             onPressed: (busy || locked) ? null : onTap,
@@ -577,7 +579,7 @@ class _HowItWorks extends StatelessWidget {
           _step(1,
               'Pick a quiz: ${AppConfig.questionsPerQuiz} fresh random questions every time.'),
           _step(2,
-              'Finish it to earn ${AppConfig.ucPerQuiz} UC. Watch an ad for ${AppConfig.ucPerAd} more.'),
+              'Finish it to earn ${AppConfig.ucPerQuiz} UC. An optional ad gives ${AppConfig.ucPerAd} more (max ${AppConfig.maxAdsPerDay}/day).'),
           _step(3,
               'The next quiz unlocks after ${AppConfig.quizCooldown.inMinutes} minutes.'),
           _step(4,

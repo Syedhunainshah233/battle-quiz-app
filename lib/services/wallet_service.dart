@@ -16,6 +16,19 @@ class WalletService extends ChangeNotifier {
   SharedPreferences? _prefs;
   int _nextQuizAtMs = 0;
   int _nextAdAtMs = 0;
+  int _adsToday = 0;
+  String _adDay = '';
+
+  static String _today() {
+    final n = DateTime.now();
+    return '${n.year}-${n.month}-${n.day}';
+  }
+
+  int get adsLeftToday {
+    if (_adDay != _today()) return AppConfig.maxAdsPerDay;
+    final left = AppConfig.maxAdsPerDay - _adsToday;
+    return left > 0 ? left : 0;
+  }
 
   // ---------------------------------------------------------- cooldowns
   Duration _left(int atMs, int maxMs) {
@@ -37,6 +50,8 @@ class WalletService extends ChangeNotifier {
     quizzesDone = p.getInt('quizzesDone') ?? 0;
     _nextQuizAtMs = p.getInt('nextQuizAt') ?? 0;
     _nextAdAtMs = p.getInt('nextAdAt') ?? 0;
+    _adsToday = p.getInt('adsToday') ?? 0;
+    _adDay = p.getString('adDay') ?? '';
     ownedTiers
       ..clear()
       ..addAll((p.getStringList('ownedTiers') ?? <String>[])
@@ -53,6 +68,8 @@ class WalletService extends ChangeNotifier {
     await p.setInt('quizzesDone', quizzesDone);
     await p.setInt('nextQuizAt', _nextQuizAtMs);
     await p.setInt('nextAdAt', _nextAdAtMs);
+    await p.setInt('adsToday', _adsToday);
+    await p.setString('adDay', _adDay);
     await p.setStringList(
         'ownedTiers', ownedTiers.map((e) => e.toString()).toList());
   }
@@ -71,9 +88,11 @@ class WalletService extends ChangeNotifier {
 
   /// Rewarded ad watched completely: +1 UC.
   Future<void> claimAdReward() async {
-    _nextAdAtMs = DateTime.now()
-        .add(Duration.zero)
-        .millisecondsSinceEpoch;
+    if (_adDay != _today()) {
+      _adDay = _today();
+      _adsToday = 0;
+    }
+    _adsToday++;
     coins += AppConfig.ucPerAd;
     totalEarned += AppConfig.ucPerAd;
     await _save();
@@ -114,6 +133,8 @@ class WalletService extends ChangeNotifier {
     quizzesDone = 0;
     _nextQuizAtMs = 0;
     _nextAdAtMs = 0;
+    _adsToday = 0;
+    _adDay = '';
     ownedTiers.clear();
     await _save();
     notifyListeners();

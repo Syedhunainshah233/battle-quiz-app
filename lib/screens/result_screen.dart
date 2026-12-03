@@ -19,17 +19,17 @@ class ResultScreen extends StatefulWidget {
 class _ResultScreenState extends State<ResultScreen> {
   final _wallet = WalletService.instance;
   bool _busy = false;
-  bool _bonusClaimed = false;
   String _message = '+${AppConfig.ucPerQuiz} UC for finishing the quiz!';
-  bool _error = false;
   Timer? _tick;
 
   @override
   void initState() {
     super.initState();
     _wallet.completeQuiz(); // +1 UC and the waiting timer starts
-    WidgetsBinding.instance.addPostFrameCallback(
-        (_) => AdsService.instance.showInterstitial()); // ad when quiz ends
+    if (_wallet.quizzesDone % AppConfig.interstitialEveryNQuizzes == 0) {
+      WidgetsBinding.instance.addPostFrameCallback(
+          (_) => AdsService.instance.showInterstitial()); // every 2nd quiz
+    }
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
     });
@@ -39,23 +39,6 @@ class _ResultScreenState extends State<ResultScreen> {
   void dispose() {
     _tick?.cancel();
     super.dispose();
-  }
-
-  Future<void> _claimBonus() async {
-    setState(() => _busy = true);
-    final watched = await AdsService.instance.showRewarded();
-    if (watched) {
-      await _wallet.claimAdReward();
-      _bonusClaimed = true;
-      _error = false;
-      _message = '+${AppConfig.ucPerAd} UC bonus added!';
-    } else {
-      AdsService.instance.refill();
-      _error = true;
-      _message =
-          'The ad was not completed or is not available right now. Please try again in a moment.';
-    }
-    if (mounted) setState(() => _busy = false);
   }
 
   Future<void> _goHome() async {
@@ -149,16 +132,8 @@ class _ResultScreenState extends State<ResultScreen> {
                       style: TextStyle(
                           fontSize: 15.5,
                           fontWeight: FontWeight.w700,
-                          color: _error ? kRed : kGreen)),
+                          color: kGreen)),
                 ),
-                if (!_bonusClaimed)
-                  GradientButton(
-                    label: _busy
-                        ? 'Loading...'
-                        : 'Watch ad • Get ${AppConfig.ucPerAd} more UC',
-                    icon: _busy ? null : Icons.play_circle_fill_rounded,
-                    onPressed: _busy ? null : _claimBonus,
-                  ),
                 const SizedBox(height: 16),
                 GlassCard(
                   padding:

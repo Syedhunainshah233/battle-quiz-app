@@ -67,13 +67,9 @@ class BattleQuizApp extends StatelessWidget {
         color: kBg,
         child: Column(
           children: [
-            SafeArea(
-                bottom: false,
-                child: const Center(heightFactor: 1, child: BannerAdWidget())),
             Expanded(
               child: MediaQuery.removePadding(
                   context: context,
-                  removeTop: true,
                   removeBottom: true,
                   child: child ?? const SizedBox()),
             ),

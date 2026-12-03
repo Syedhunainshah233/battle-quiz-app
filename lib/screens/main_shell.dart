@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../services/ads_service.dart';
 import '../widgets/ui.dart';
 import 'home_screen.dart';
 import 'shop_screen.dart';
@@ -15,13 +14,6 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => AdsService.instance.showAppOpen());
-  }
-
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<int>(
