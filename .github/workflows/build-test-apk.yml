@@ -3,6 +3,9 @@ name: Build TEST APK (+1000 UC button)
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
